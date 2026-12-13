@@ -2,6 +2,7 @@ packages:
   - packages/*
 
 # Wait a week before installing new releases, so a compromised version is
-# usually caught and pulled before it gets here.
+# usually caught and pulled before it gets here. CI enforces this too. If a security
+# fix can't wait, list that exact version under minimumReleaseAgeExclude.
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade

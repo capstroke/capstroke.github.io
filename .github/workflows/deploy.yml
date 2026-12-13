@@ -7,7 +7,7 @@ on:
 
 permissions: {}
 
-# Pages allows one deployment at a time. Waiting runs are kept, so every commit ships.
+# A running deployment is never cut off. If several are waiting, only the newest one runs.
 concurrency:
   group: pages
   cancel-in-progress: false

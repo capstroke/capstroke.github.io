@@ -25,12 +25,12 @@ keep the `alt` text.
 
 ## Development
 
-You need Node.js 24 or newer and [pnpm](https://pnpm.io).
+You need Node.js 24.2 or newer and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
 pnpm generate # writes all images to dist/
-pnpm check    # everything CI runs
+pnpm check    # types, lint, formatting and tests
 ```
 
 ## License
