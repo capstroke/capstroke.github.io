@@ -1,4 +1,9 @@
-# capstroke
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+    <img src="docs/images/wordmark-light.svg" alt="capstroke" width="300">
+  </picture>
+</h1>
 
 Keycaps for the "Controls" section of your README. Every image is one link.
 
@@ -46,5 +51,5 @@ pnpm check    # types, lint, formatting and tests
 
 ## License
 
-The code is under the [MIT license](LICENSE). The images are dedicated to the public domain under
+The code is under the [MIT license](LICENSE). The generated keycaps are dedicated to the public domain under
 [CC0](LICENSE-IMAGES), so you can use them anywhere without credit.
