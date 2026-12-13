@@ -2,10 +2,16 @@
 
 Keycaps for the "Controls" section of your README. Every image is one link.
 
-<img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" height="92">
+<img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" width="140">
 
 ```md
 ![Ctrl+Shift+P](https://capstroke.github.io/proof/ctrl+shift+p.svg)
+```
+
+To make an image larger, use HTML and set the `width`. GitHub ignores a larger `height`.
+
+```html
+<img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" width="140">
 ```
 
 > [!NOTE]
