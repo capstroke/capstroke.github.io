@@ -1,0 +1,10 @@
+{
+  "id": "greenhouse",
+  "name": "Greenhouse",
+  "colors": {
+    "base": { "cap": "#efead8", "legend": "#1e3b2d" },
+    "modifier": { "cap": "#2f5d46", "legend": "#f6f1df" },
+    "accent": { "cap": "#e0982f", "legend": "#1f1a08" },
+    "edge": "#6f8573"
+  }
+}

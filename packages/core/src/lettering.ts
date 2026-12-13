@@ -1,0 +1,77 @@
+// Single-line lettering in the style of engraved keycaps, drawn for this project.
+// Each character is a stroked path with absolute commands. The baseline is y = 0,
+// capitals are 10 high and small letters 6.6. `width` is the width of the drawing.
+interface Glyph {
+  width: number;
+  path: string;
+}
+
+const glyph = (width: number, path: string): Glyph => ({ width, path });
+
+const glyphs: Readonly<Record<string, Glyph>> = {
+  A: glyph(6.8, "M0 0L3.4-10L6.8 0M1.1-3.3H5.7"),
+  C: glyph(6.4, "M6.4-7.4C6-9 4.9-10 3.4-10C1.4-10 0-8 0-5S1.4 0 3.4 0C4.9 0 6-1 6.4-2.6"),
+  D: glyph(6.6, "M0 0V-10H2.6C5-10 6.6-8.2 6.6-5S5 0 2.6 0Z"),
+  E: glyph(5.8, "M5.8 0H0V-10H5.8M0-5.2H4.8"),
+  H: glyph(6.4, "M0 0V-10M6.4 0V-10M0-5.2H6.4"),
+  J: glyph(4.6, "M4.6-10V-2.6C4.6-1 3.7 0 2.3 0S0-1 0-2.6"),
+  K: glyph(6.4, "M0 0V-10M6.2-10L0-3.8M2.3-6.1L6.4 0"),
+  L: glyph(5.4, "M0-10V0H5.4"),
+  P: glyph(6.4, "M0 0V-10H3.4C5.3-10 6.4-8.9 6.4-7.2S5.3-4.4 3.4-4.4H0"),
+  S: glyph(
+    6.2,
+    "M6-7.8C5.7-9.2 4.6-10 3.1-10C1.4-10 .3-9 .3-7.5C.3-4.2 6.2-6 6.2-2.6C6.2-1 5 0 3.1 0C1.4 0 .2-.9 0-2.4",
+  ),
+  W: glyph(9, "M0-10L2.2 0L4.5-8.4L6.8 0L9-10"),
+  a: glyph(
+    4.8,
+    "M4.8-6.6V0M4.8-3.3C4.8-5.3 3.9-6.6 2.4-6.6S0-5.3 0-3.3S.9 0 2.4 0S4.8-1.3 4.8-3.3",
+  ),
+  c: glyph(4.4, "M4.4-5C4-6 3.3-6.6 2.4-6.6C.9-6.6 0-5.3 0-3.3S.9 0 2.4 0C3.3 0 4-.6 4.4-1.6"),
+  e: glyph(
+    4.8,
+    "M0-3.5H4.8C4.8-5.4 3.9-6.6 2.4-6.6C.9-6.6 0-5.3 0-3.3S.9 0 2.5 0C3.4 0 4.1-.4 4.5-1.3",
+  ),
+  f: glyph(3.5, "M1.5 0V-8C1.5-9.3 2.2-10 3.5-10M0-6.6H3.2"),
+  h: glyph(4.6, "M0 0V-10M0-4C0-5.6 1-6.6 2.4-6.6S4.6-5.7 4.6-4.2V0"),
+  i: glyph(0, "M0 0V-6.6M0-9.5V-9.4"),
+  l: glyph(0, "M0 0V-10"),
+  n: glyph(4.6, "M0 0V-6.6M0-4C0-5.6 1-6.6 2.4-6.6S4.6-5.7 4.6-4.2V0"),
+  p: glyph(5, "M0 2.8V-6.6M0-3.3C0-5.3 1-6.6 2.6-6.6S5-5.3 5-3.3S4.2 0 2.6 0S0-1.3 0-3.3"),
+  r: glyph(3, "M0 0V-6.6M0-4C.2-5.6 1.4-6.6 3-6.6"),
+  t: glyph(3.2, "M1.6-9V0M0-6.6H3.2"),
+};
+
+export const CAP_HEIGHT = 10;
+const SPACING = 3.2;
+
+/** Moves a path to the right. Only supports absolute commands without arcs. */
+export function shift(path: string, dx: number): string {
+  const unsupported = path.match(/[^MLHVCSQTZ\d\s.,-]/);
+  if (unsupported) throw new Error(`Unsupported path command: ${unsupported[0]}`);
+  if (dx === 0) return path;
+  return path.replace(/([A-Z])([^A-Z]*)/g, (_, command: string, data: string) => {
+    if (command === "V" || command === "Z") return command + data;
+    const values = (data.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    return (
+      command +
+      values
+        .map((value, i) => (command === "H" || i % 2 === 0 ? value + dx : value))
+        .map((value) => Math.round(value * 100) / 100)
+        .join(" ")
+        .replace(/ -/g, "-")
+    );
+  });
+}
+
+export function lettering(label: string): Glyph {
+  let x = 0;
+  let path = "";
+  for (const char of label) {
+    const found = glyphs[char];
+    if (!found) throw new Error(`No glyph for ${JSON.stringify(char)}`);
+    path += shift(found.path, x);
+    x += found.width + SPACING;
+  }
+  return { width: x - SPACING, path };
+}

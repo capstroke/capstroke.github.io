@@ -1,0 +1,85 @@
+import type { IconId } from "./icons.ts";
+import type { Role } from "./theme.ts";
+
+export type MouseButton = "left" | "right";
+
+export interface Key {
+  id: string;
+  /** Name for screen readers, used in the image title. */
+  name: string;
+  role: Role;
+  /** Width in keyboard units, where a letter key is 1. */
+  width: number;
+  legend: { text: string } | { icon: IconId } | { mouse: MouseButton };
+}
+
+const text = (id: string, label: string, width: number, role: Role): Key => ({
+  id,
+  name: label,
+  role,
+  width,
+  legend: { text: label },
+});
+
+const letters = [..."adhjklpsw"].map((c) => text(c, c.toUpperCase(), 1, "base"));
+
+const arrows = (["up", "down", "left", "right"] as const).map((id): Key => ({
+  id,
+  name: `${id[0]?.toUpperCase()}${id.slice(1)} arrow`,
+  role: "base",
+  width: 1,
+  legend: { icon: id },
+}));
+
+export const keys: ReadonlyMap<string, Key> = new Map(
+  [
+    text("ctrl", "Ctrl", 1.5, "modifier"),
+    text("shift", "Shift", 1.75, "modifier"),
+    { id: "cmd", name: "Cmd", role: "modifier", width: 1.25, legend: { icon: "command" } } as const,
+    ...letters,
+    ...arrows,
+    text("space", "Space", 3, "base"),
+    text("enter", "Enter", 2, "accent"),
+    {
+      id: "click",
+      name: "Left click",
+      role: "accent",
+      width: 1,
+      legend: { mouse: "left" },
+    } as const,
+  ].map((key) => [key.id, key]),
+);
+
+/** Key groups drawn in their real layout. Offsets are in keyboard units. */
+export const clusters: ReadonlyMap<
+  string,
+  readonly (readonly [id: string, x: number, y: number])[]
+> = new Map([
+  [
+    "wasd",
+    [
+      ["w", 0.75, 0],
+      ["a", 0, 1],
+      ["s", 1, 1],
+      ["d", 2, 1],
+    ],
+  ],
+  [
+    "arrows",
+    [
+      ["up", 1, 0],
+      ["left", 0, 1],
+      ["down", 1, 1],
+      ["right", 2, 1],
+    ],
+  ],
+  [
+    "hjkl",
+    [
+      ["h", 0, 0],
+      ["j", 1, 0],
+      ["k", 2, 0],
+      ["l", 3, 0],
+    ],
+  ],
+]);
