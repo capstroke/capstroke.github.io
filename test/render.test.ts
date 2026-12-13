@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { chord, cluster, clusters, render } from "../packages/core/src/index.ts";
+import { CYCLE } from "../packages/core/src/render.ts";
 import { images, loadThemes } from "../scripts/generate.ts";
 
 const proof = loadThemes().find(({ id }) => id === "proof")!;
@@ -25,14 +26,34 @@ test("keys are pressed in order and released within 2.5 seconds", () => {
   }
 });
 
-test("nothing moves when the reader prefers reduced motion", () => {
-  const svg = render(chord(["cmd", "k"]), proof);
-  const beforeMotionQuery = svg.slice(
-    0,
-    svg.indexOf("@media (prefers-reduced-motion:no-preference)"),
-  );
-  expect(beforeMotionQuery).not.toMatch(/animation|@keyframes/);
+test("only images in the loop folder repeat", () => {
+  for (const [path, svg] of images([proof])) {
+    expect(svg.includes("infinite"), path).toBe(path.includes("/loop/"));
+  }
 });
+
+test("a looping cluster finishes its round before the next one starts", () => {
+  for (const id of clusters.keys()) {
+    const ups = cluster(id).keys.map(({ up }) => up);
+    expect(Math.max(...ups) + 150).toBeLessThan(CYCLE / 2);
+  }
+});
+
+test("shortcuts that are held together can't loop", () => {
+  expect(() => render(chord(["cmd", "k"]), proof, { loop: true })).toThrow("same time");
+});
+
+test.each([false, true])(
+  "nothing moves when the reader prefers reduced motion (loop: %s)",
+  (loop) => {
+    const svg = render(cluster("wasd"), proof, { loop });
+    const beforeMotionQuery = svg.slice(
+      0,
+      svg.indexOf("@media (prefers-reduced-motion:no-preference)"),
+    );
+    expect(beforeMotionQuery).not.toMatch(/animation|@keyframes/);
+  },
+);
 
 test("unknown keys are named in the error", () => {
   expect(() => chord(["ctrl", "nope"])).toThrow("Unknown key: nope");

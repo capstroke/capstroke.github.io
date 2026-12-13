@@ -25,6 +25,9 @@ const FACE_HEIGHT = HEIGHT - FACE.top - FACE.bottom;
 /** How far a pressed cap sinks. The front wall keeps 2px, so it still looks like a cap. */
 const TRAVEL = 3;
 const CORNER = 4;
+const PRESS = "cubic-bezier(.2,.8,.3,1)";
+/** Time from one press to the next in looping images (ms). Most of it is rest. */
+export const CYCLE = 4000;
 /** Width of the outline. */
 const EDGE = 0.75;
 /** Distance from the rim to the middle of the outline, so that it stays inside the image. */
@@ -103,7 +106,46 @@ function colorRules(palette: Palette, roles: ReadonlySet<Role>): string {
   return `${rules.join("")}.e{stroke:${palette.edge}}`;
 }
 
-export function render(drawing: Drawing, theme: Theme): string {
+/** Every key is pressed once and then stays still. */
+function motion(keys: readonly PlacedKey[], hasMouse: boolean): string {
+  return (
+    `.p,.q{animation:d 90ms ${PRESS} both,u 150ms ease-out forwards}` +
+    (hasMouse ? `.q{animation-name:r,v}` : "") +
+    keys.map(({ down, up }, i) => `.p${i}{animation-delay:${down}ms,${up}ms}`).join("") +
+    `@keyframes d{to{transform:translateY(${TRAVEL}px)}}` +
+    `@keyframes u{from{transform:translateY(${TRAVEL}px)}to{transform:none}}` +
+    (hasMouse ? `@keyframes r{to{opacity:.2}}@keyframes v{from{opacity:.2}to{opacity:1}}` : "")
+  );
+}
+
+/** All keys share one cycle and only start at different times, so they need equal taps. */
+function loopingMotion(keys: readonly PlacedKey[], hasMouse: boolean): string {
+  const [first] = keys;
+  if (!first) throw new Error("Nothing to animate");
+  const hold = first.up - first.down;
+  if (keys.some(({ down, up }) => up - down !== hold)) {
+    throw new Error("Only keys that are tapped for the same time can loop");
+  }
+  const percent = (ms: number) => `${n((ms / CYCLE) * 100)}%`;
+  const cycle = (name: string, rest: string, pressed: string) =>
+    `@keyframes ${name}{0%{${rest};animation-timing-function:${PRESS}}` +
+    `${percent(90)},${percent(hold)}{${pressed};animation-timing-function:ease-out}` +
+    `${percent(hold + 150)},to{${rest}}}`;
+  return (
+    `.p,.q{animation:d ${CYCLE}ms infinite}` +
+    (hasMouse ? `.q{animation-name:r}` : "") +
+    keys.map(({ down }, i) => `.p${i}{animation-delay:${down}ms}`).join("") +
+    cycle("d", "transform:none", `transform:translateY(${TRAVEL}px)`) +
+    (hasMouse ? cycle("r", "opacity:1", "opacity:.2") : "")
+  );
+}
+
+export interface RenderOptions {
+  /** Repeat the press with a long pause. Meant for single keys and clusters. */
+  loop?: boolean;
+}
+
+export function render(drawing: Drawing, theme: Theme, options: RenderOptions = {}): string {
   const roles = new Set(drawing.keys.map(({ key }) => key.role));
   const hasMouse = drawing.keys.some(({ key }) => "mouse" in key.legend);
   if (hasMouse) roles.add("base").add("accent");
@@ -113,24 +155,12 @@ export function render(drawing: Drawing, theme: Theme): string {
   const width = Math.max(...drawing.keys.map(({ key, x }) => x + capWidth(key)));
   const height = Math.max(...drawing.keys.map(({ y }) => y + HEIGHT));
 
-  const motion =
-    `.p,.q{animation:d 90ms cubic-bezier(.2,.8,.3,1) both,u 150ms ease-out forwards}` +
-    (hasMouse ? `.q{animation-name:r,v}` : "") +
-    drawing.keys
-      .map(({ down, up }, index) => `.p${index}{animation-delay:${down}ms,${up}ms}`)
-      .join("") +
-    `@keyframes d{to{transform:translateY(${TRAVEL}px)}}` +
-    `@keyframes u{from{transform:translateY(${TRAVEL}px)}to{transform:none}}` +
-    (hasMouse
-      ? `@keyframes r{to{opacity:.2}}` + `@keyframes v{from{opacity:.2}to{opacity:1}}`
-      : "");
-
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +
     `.i{fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.l{stroke-width:1.6}` +
     colorRules(theme.colors, roles) +
     (theme.dark ? `@media (prefers-color-scheme:dark){${colorRules(theme.dark, roles)}}` : "") +
-    `@media (prefers-reduced-motion:no-preference){${motion}}`;
+    `@media (prefers-reduced-motion:no-preference){${options.loop ? loopingMotion(drawing.keys, hasMouse) : motion(drawing.keys, hasMouse)}}`;
 
   const clips = [...widths]
     .map(
