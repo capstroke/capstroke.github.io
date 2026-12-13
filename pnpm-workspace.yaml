@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+# Wait a week before installing new releases, so a compromised version is
+# usually caught and pulled before it gets here.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
