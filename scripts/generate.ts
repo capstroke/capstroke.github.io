@@ -1,5 +1,5 @@
 // Writes every image to dist/, ready to be served as static files.
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { chord, cluster, clusters, render, type Theme } from "../packages/core/src/index.ts";
 
 const root = new URL("../", import.meta.url);
@@ -31,6 +31,7 @@ export function* images(themes = loadThemes()): Generator<[path: string, svg: st
 if (import.meta.main) {
   const dist = new URL("dist/", root);
   rmSync(dist, { recursive: true, force: true });
+  cpSync(new URL("site/public/", root), dist, { recursive: true });
   const paths: string[] = [];
   for (const [path, svg] of images()) {
     const file = new URL(path, dist);
@@ -42,7 +43,10 @@ if (import.meta.main) {
   writeFileSync(
     new URL("index.html", dist),
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">` +
-      `<meta name="color-scheme" content="light dark"><title>capstroke</title><h1>capstroke</h1>${list.join("")}</html>\n`,
+      `<meta name="color-scheme" content="light dark"><title>capstroke</title>` +
+      `<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">` +
+      `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` +
+      `<h1>capstroke</h1>${list.join("")}</html>\n`,
   );
   console.log(`${paths.length} images`);
 }
