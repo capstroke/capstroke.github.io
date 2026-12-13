@@ -27,7 +27,7 @@ const TRAVEL = 3;
 const CORNER = 4;
 const PRESS = "cubic-bezier(.2,.8,.3,1)";
 /** Time from one press to the next in looping images (ms). Most of it is rest. */
-const CYCLE = 4000;
+export const CYCLE = 4000;
 /** Width of the outline. */
 const EDGE = 0.75;
 /** Distance from the rim to the middle of the outline, so that it stays inside the image. */
@@ -129,7 +129,8 @@ function loopingMotion(keys: readonly PlacedKey[], hasMouse: boolean): string {
   const percent = (ms: number) => `${n((ms / CYCLE) * 100)}%`;
   const cycle = (name: string, rest: string, pressed: string) =>
     `@keyframes ${name}{0%{${rest};animation-timing-function:${PRESS}}` +
-    `${percent(90)},${percent(hold)}{${pressed}}${percent(hold + 150)},to{${rest}}}`;
+    `${percent(90)},${percent(hold)}{${pressed};animation-timing-function:ease-out}` +
+    `${percent(hold + 150)},to{${rest}}}`;
   return (
     `.p,.q{animation:d ${CYCLE}ms infinite}` +
     (hasMouse ? `.q{animation-name:r}` : "") +

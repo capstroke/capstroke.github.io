@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { chord, cluster, clusters, render } from "../packages/core/src/index.ts";
+import { CYCLE } from "../packages/core/src/render.ts";
 import { images, loadThemes } from "../scripts/generate.ts";
 
 const proof = loadThemes().find(({ id }) => id === "proof")!;
@@ -34,7 +35,7 @@ test("only images in the loop folder repeat", () => {
 test("a looping cluster finishes its round before the next one starts", () => {
   for (const id of clusters.keys()) {
     const ups = cluster(id).keys.map(({ up }) => up);
-    expect(Math.max(...ups) + 150).toBeLessThan(4000 / 2);
+    expect(Math.max(...ups) + 150).toBeLessThan(CYCLE / 2);
   }
 });
 

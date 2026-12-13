@@ -14,8 +14,9 @@ To make an image larger, use HTML and set the `width`. GitHub ignores a larger `
 <img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" width="140" />
 ```
 
-The keys press once when the page loads. Single keys, `wasd`, `arrows` and `hjkl` also have a
-version that repeats every four seconds. Use it for one or two images, not for a whole table:
+The keys press once when the page loads. `wasd`, `arrows`, `hjkl`, `space`, `enter` and `click` also
+have a version that repeats every four seconds. Its folder always comes right after the theme. Use
+it for one or two images, not for a whole table:
 
 ```md
 ![W, A, S, D](https://capstroke.github.io/greenhouse/loop/wasd.svg)
