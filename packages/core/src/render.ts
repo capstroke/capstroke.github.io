@@ -1,0 +1,160 @@
+import { icons } from "./icons.ts";
+import { CAP_HEIGHT, lettering } from "./lettering.ts";
+import { darken, lighten, type Palette, type Role, type Theme } from "./theme.ts";
+import type { Key, MouseButton } from "./vocabulary.ts";
+
+/** A key with its position in the image (px) and when it is pressed and released (ms). */
+export interface PlacedKey {
+  key: Key;
+  x: number;
+  y: number;
+  down: number;
+  up: number;
+}
+
+export interface Drawing {
+  title: string;
+  keys: readonly PlacedKey[];
+}
+
+export const PITCH = 24;
+const GAP = 2;
+const HEIGHT = PITCH - GAP;
+const FACE = { side: 3, top: 2, bottom: 5 } as const;
+const FACE_HEIGHT = HEIGHT - FACE.top - FACE.bottom;
+/** How far a pressed cap sinks. The front wall keeps 2px, so it still looks like a cap. */
+const TRAVEL = 3;
+const CORNER = 4;
+/** Width of the outline. */
+const EDGE = 0.75;
+/** Distance from the rim to the middle of the outline, so that it stays inside the image. */
+const INSET = EDGE / 2;
+
+/** Short number: at most two decimals and no leading zero. */
+const n = (value: number) => String(Math.round(value * 100) / 100).replace(/^(-?)0\./, "$1.");
+const at = (x: number, y: number) => (x || y ? ` transform="translate(${n(x)} ${n(y)})"` : "");
+export const capWidth = (key: Key) => Math.round(key.width * PITCH) - GAP;
+
+const escapeXml = (value: string) =>
+  value.replace(/[&<>"']/g, (char) => `&#${char.codePointAt(0)};`);
+
+function legend(key: Key, width: number): string {
+  const middle = FACE.top + FACE_HEIGHT / 2;
+  if ("icon" in key.legend) {
+    return `<path class="i" transform="translate(${n(width / 2 - 5)} ${n(middle - 5)})" d="${icons[key.legend.icon]}"/>`;
+  }
+  if ("mouse" in key.legend) throw new Error("A mouse has no legend");
+  const single = key.legend.text.length === 1;
+  const scale = single ? 0.78 : 0.69;
+  const { path, width: labelWidth } = lettering(key.legend.text);
+  // Words sit on the left like on many real keycaps, single characters in the middle.
+  const x = single ? (width - labelWidth * scale) / 2 : FACE.side + 3.5;
+  const baseline = middle + (CAP_HEIGHT * scale) / 2;
+  return `<path class="i l" transform="translate(${n(x)} ${n(baseline)})scale(${n(scale)})" d="${path}"/>`;
+}
+
+function cap(key: Key): string {
+  const w = capWidth(key);
+  const right = w - FACE.side;
+  const bottom = HEIGHT - FACE.bottom;
+  return [
+    `<path class="s" d="M0 0H${w}V${HEIGHT}H0Z"/>`,
+    `<path class="t" d="M0 0H${w}L${right} ${FACE.top + 2}H${FACE.side}Z"/>`,
+    `<path class="n" d="M0 ${HEIGHT}H${w}L${right} ${bottom - 2}H${FACE.side}Z"/>`,
+    `<rect class="f" x="${FACE.side}" y="${FACE.top}" width="${right - FACE.side}" height="${FACE_HEIGHT}" rx="2.5"/>`,
+    `<rect class="e" x="${n(INSET)}" y="${n(INSET)}" width="${n(w - EDGE)}" height="${n(HEIGHT - EDGE)}" rx="${n(CORNER - INSET)}"/>`,
+    legend(key, w),
+  ].join("");
+}
+
+/** The lower edge stays in place while the cap sinks behind it. */
+function lowerEdge(w: number): string {
+  const r = n(CORNER - INSET);
+  return (
+    `<path class="e" d="M${n(INSET)} ${HEIGHT / 2}V${HEIGHT - CORNER}a${r} ${r} 0 0 0 ${r} ${r}` +
+    `H${w - CORNER}a${r} ${r} 0 0 0 ${r}-${r}V${HEIGHT / 2}"/>`
+  );
+}
+
+function mouse(button: MouseButton, pressClass: string): string {
+  const mirror = button === "right" ? ` transform="matrix(-1 0 0 1 22 0)"` : "";
+  // The darker copy below shows through while the button is pressed.
+  const half = "M11 1.5H10.5A6.5 6.5 0 0 0 4 8V9.5H11Z";
+  return (
+    `<g class="b"><rect class="n" x="2" width="18" height="22" rx="8"/>` +
+    `<rect class="f" x="4" y="1.5" width="14" height="17" rx="6.5"/></g>` +
+    `<g class="a"${mirror}><path class="n" d="${half}"/><path class="f ${pressClass}" d="${half}"/></g>` +
+    `<path class="e" d="M11 1.5V9.5M4 9.5H18"/>` +
+    `<rect class="e" x="2.38" y=".38" width="17.25" height="21.25" rx="7.6"/>`
+  );
+}
+
+const roleClass: Record<Role, string> = { base: "b", modifier: "m", accent: "a" };
+
+function colorRules(palette: Palette, roles: ReadonlySet<Role>): string {
+  const rules = [...roles].map((role) => {
+    const { cap: color, legend: ink } = palette[role];
+    const c = `.${roleClass[role]} `;
+    return (
+      `${c}.f{fill:${color}}${c}.s{fill:${darken(color, 0.86)}}${c}.n{fill:${darken(color, 0.72)}}` +
+      `${c}.t{fill:${lighten(color, 0.35)}}${c}.i{stroke:${ink}}`
+    );
+  });
+  return `${rules.join("")}.e{stroke:${palette.edge}}`;
+}
+
+export function render(drawing: Drawing, theme: Theme): string {
+  const roles = new Set(drawing.keys.map(({ key }) => key.role));
+  const hasMouse = drawing.keys.some(({ key }) => "mouse" in key.legend);
+  if (hasMouse) roles.add("base").add("accent");
+  const widths = new Set(
+    drawing.keys.filter(({ key }) => !("mouse" in key.legend)).map(({ key }) => capWidth(key)),
+  );
+  const width = Math.max(...drawing.keys.map(({ key, x }) => x + capWidth(key)));
+  const height = Math.max(...drawing.keys.map(({ y }) => y + HEIGHT));
+
+  const motion =
+    `.p,.q{animation:d 90ms cubic-bezier(.2,.8,.3,1) both,u 150ms ease-out forwards}` +
+    (hasMouse ? `.q{animation-name:r,v}` : "") +
+    drawing.keys
+      .map(({ down, up }, index) => `.p${index}{animation-delay:${down}ms,${up}ms}`)
+      .join("") +
+    `@keyframes d{to{transform:translateY(${TRAVEL}px)}}` +
+    `@keyframes u{from{transform:translateY(${TRAVEL}px)}to{transform:none}}` +
+    (hasMouse
+      ? `@keyframes r{to{opacity:.2}}` + `@keyframes v{from{opacity:.2}to{opacity:1}}`
+      : "");
+
+  const style =
+    `.e{fill:none;stroke-width:${n(EDGE)}}` +
+    `.i{fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.l{stroke-width:1.6}` +
+    colorRules(theme.colors, roles) +
+    (theme.dark ? `@media (prefers-color-scheme:dark){${colorRules(theme.dark, roles)}}` : "") +
+    `@media (prefers-reduced-motion:no-preference){${motion}}`;
+
+  const clips = [...widths]
+    .map(
+      (w) =>
+        `<clipPath id="c${w}"><rect width="${w}" height="${HEIGHT}" rx="${CORNER}"/></clipPath>`,
+    )
+    .join("");
+
+  const shapes = drawing.keys
+    .map(({ key, x, y }, index) => {
+      if ("mouse" in key.legend) {
+        return `<g${at(x, y)}>${mouse(key.legend.mouse, `q p${index}`)}</g>`;
+      }
+      const w = capWidth(key);
+      return (
+        `<g class="${roleClass[key.role]}"${at(x, y)} clip-path="url(#c${w})">` +
+        `<g class="p p${index}" clip-path="url(#c${w})">${cap(key)}</g>${lowerEdge(w)}</g>`
+      );
+    })
+    .join("");
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t">` +
+    `<title id="t">${escapeXml(drawing.title)}</title><style>${style}</style>` +
+    `${clips && `<defs>${clips}</defs>`}${shapes}</svg>\n`
+  );
+}

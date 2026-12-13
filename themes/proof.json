@@ -1,0 +1,16 @@
+{
+  "id": "proof",
+  "name": "Proof",
+  "colors": {
+    "base": { "cap": "#f4f3ef", "legend": "#24272a" },
+    "modifier": { "cap": "#dadbd8", "legend": "#24272a" },
+    "accent": { "cap": "#c8401f", "legend": "#ffffff" },
+    "edge": "#7d817f"
+  },
+  "dark": {
+    "base": { "cap": "#34383b", "legend": "#f1f0eb" },
+    "modifier": { "cap": "#24282b", "legend": "#f1f0eb" },
+    "accent": { "cap": "#c8401f", "legend": "#ffffff" },
+    "edge": "#7d817f"
+  }
+}
