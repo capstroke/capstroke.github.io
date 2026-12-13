@@ -17,6 +17,14 @@ export function* images(themes = loadThemes()): Generator<[path: string, svg: st
   for (const theme of themes) {
     for (const id of chords) yield [`${theme.id}/${id}.svg`, render(chord(id.split("+")), theme)];
     for (const id of clusters.keys()) yield [`${theme.id}/${id}.svg`, render(cluster(id), theme)];
+
+    // Only single keys and clusters. A table full of looping shortcuts would be hard to read.
+    for (const id of chords.filter((id) => !id.includes("+"))) {
+      yield [`${theme.id}/loop/${id}.svg`, render(chord([id]), theme, { loop: true })];
+    }
+    for (const id of clusters.keys()) {
+      yield [`${theme.id}/loop/${id}.svg`, render(cluster(id), theme, { loop: true })];
+    }
   }
 }
 
