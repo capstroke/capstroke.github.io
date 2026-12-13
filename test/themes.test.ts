@@ -7,12 +7,22 @@ const GITHUB_LIGHT = "#ffffff";
 const GITHUB_DARK = "#0d1117";
 const roles = ["base", "modifier", "accent"] as const;
 
+// Themes are folders next to the pages of the site, and published links never change.
+// These names are kept free for pages and for features that are planned.
+const reserved =
+  "xbox playstation switch custom loop about api assets blog builder docs gallery keys themes".split(
+    " ",
+  );
+
 const themes = loadThemes();
 
 test("every theme id matches its file name", () => {
   const files = readdirSync(new URL("../themes/", import.meta.url)).sort();
   expect(themes.map(({ id }) => `${id}.json`)).toEqual(files);
-  for (const { id } of themes) expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+  for (const { id } of themes) {
+    expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+    expect(reserved).not.toContain(id);
+  }
 });
 
 describe.each(themes)("theme $id", (theme) => {

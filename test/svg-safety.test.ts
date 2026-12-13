@@ -15,9 +15,19 @@ const allowed: Record<string, readonly string[]> = {
   path: ["class", "transform", "d"],
 };
 
+/** Returns what is left of the CSS after removing everything the renderer may use. */
+const unknownCss = (css: string) =>
+  css
+    .replace(/@media \(prefers-(color-scheme:dark|reduced-motion:no-preference)\)/g, "")
+    .replace(/@keyframes [a-z]+/g, "")
+    .replace(/\b(translateY|cubic-bezier)\([-\d.,a-z]+\)/g, "")
+    .match(/[@()\\<"'/]|NaN|undefined|Infinity/g) ?? [];
+
 function problems(svg: string): string[] {
   const found: string[] = [];
-  let element = "";
+  const open: string[] = [];
+  const ids: string[] = [];
+  const references: string[] = [];
   const parser = new SaxesParser();
   parser.on("error", (error) => found.push(error.message));
   parser.on("doctype", () => found.push("doctype"));
@@ -25,19 +35,33 @@ function problems(svg: string): string[] {
   parser.on("cdata", () => found.push("cdata"));
   parser.on("comment", () => found.push("comment"));
   parser.on("opentag", ({ name, attributes }) => {
-    element = name;
+    const parent = open.at(-1);
+    open.push(name);
+    if (parent === "style" || parent === "title") found.push(`<${name}> inside <${parent}>`);
     const attributeNames = allowed[name];
     if (!attributeNames) return found.push(`<${name}>`);
     for (const [attribute, value] of Object.entries(attributes)) {
       if (!attributeNames.includes(attribute)) found.push(`${name}[${attribute}]`);
-      if (attribute === "clip-path" && !/^url\(#c\d+\)$/.test(value)) found.push(value);
+      if (/NaN|undefined|Infinity/.test(value)) found.push(`${name}[${attribute}]: ${value}`);
+      if (attribute === "id") ids.push(value);
+      if (attribute === "aria-labelledby") references.push(value);
+      if (attribute === "clip-path") {
+        const reference = /^url\(#(c\d+)\)$/.exec(value)?.[1];
+        if (reference) references.push(reference);
+        else found.push(value);
+      }
     }
   });
+  parser.on("closetag", () => open.pop());
   parser.on("text", (text) => {
-    if (element !== "style") return;
-    if (/url\(|@import|@font-face|expression|\\|</i.test(text)) found.push("style content");
+    if (open.at(-1) === "style") found.push(...unknownCss(text).map((part) => `css: ${part}`));
   });
   parser.write(svg).close();
+
+  if (!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" ')) found.push("namespace");
+  if (!/<title id="t">[^<]+<\/title>/.test(svg)) found.push("title");
+  if (new Set(ids).size !== ids.length) found.push("duplicate id");
+  for (const id of references) if (!ids.includes(id)) found.push(`missing id: ${id}`);
   return found;
 }
 
@@ -47,7 +71,9 @@ test.each([...images()])("%s is safe and small", (_, svg) => {
 });
 
 test("the check catches unsafe files", () => {
-  const wrap = (content: string) => `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+  const start = `<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="t">`;
+  const wrap = (content: string) => `${start}<title id="t">Test</title>${content}</svg>`;
+  expect(problems(wrap(""))).toEqual([]);
   for (const bad of [
     "<script>alert(1)</script>",
     '<path onload="alert(1)"/>',
@@ -55,11 +81,23 @@ test("the check catches unsafe files", () => {
     "<foreignObject/>",
     "<style>@import 'https://example.com/a.css';</style>",
     "<style>.a{fill:url(https://example.com/a)}</style>",
+    "<style><g/>@import 'https://example.com/a.css';</style>",
+    '<style>.a{background:image-set("https://example.com/a")}</style>',
+    "<style>.a{background:src(https://example.com/a)}</style>",
+    "<style>.a{fill:#NaNNaNNaN}</style>",
     '<g clip-path="url(https://example.com/a#b)"/>',
+    '<g clip-path="url(#c22)"/>',
+    '<g transform="translate(NaN 0)"/>',
+    '<path d="undefined"/>',
+    '<clipPath id="t"/>',
     "<g>",
   ]) {
     expect(problems(wrap(bad)), bad).not.toEqual([]);
   }
+  expect(problems(`${start}</svg>`)).toContain("title");
+  expect(problems('<svg xmlns="http://example.com"><title id="t">Test</title></svg>')).toContain(
+    "namespace",
+  );
 });
 
 test("titles are escaped", () => {
