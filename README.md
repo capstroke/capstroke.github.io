@@ -1,0 +1,33 @@
+# capstroke
+
+Keycaps for the "Controls" section of your README. Every image is one link.
+
+<img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" height="92">
+
+```md
+![Ctrl+Shift+P](https://capstroke.github.io/proof/ctrl+shift+p.svg)
+```
+
+> [!NOTE]
+> This is an early preview. Links can still change until the first release.
+
+## When to use `<kbd>` instead
+
+Text in `<kbd>` can be selected, searched and read without loading an image. For long shortcut
+tables it is often the better choice. Use capstroke where the keys should stand out, and always
+keep the `alt` text.
+
+## Development
+
+You need Node.js 24 or newer and [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+pnpm generate # writes all images to dist/
+pnpm check    # everything CI runs
+```
+
+## License
+
+The code is under the [MIT license](LICENSE). The images are dedicated to the public domain under
+[CC0](LICENSE-IMAGES), so you can use them anywhere without credit.
