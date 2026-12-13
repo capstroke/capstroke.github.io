@@ -46,7 +46,9 @@ export const CAP_HEIGHT = 10;
 const SPACING = 3.2;
 
 /** Moves a path to the right. Only supports absolute commands without arcs. */
-function shift(path: string, dx: number): string {
+export function shift(path: string, dx: number): string {
+  const unsupported = path.match(/[^MLHVCSQTZ\d\s.,-]/);
+  if (unsupported) throw new Error(`Unsupported path command: ${unsupported[0]}`);
   if (dx === 0) return path;
   return path.replace(/([A-Z])([^A-Z]*)/g, (_, command: string, data: string) => {
     if (command === "V" || command === "Z") return command + data;
