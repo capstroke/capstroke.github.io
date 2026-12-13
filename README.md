@@ -22,7 +22,8 @@ it for one or two images, not for a whole table:
 ![W, A, S, D](https://capstroke.github.io/greenhouse/loop/wasd.svg)
 ```
 
-Nothing moves for readers who turned on reduced motion.
+Nothing moves for readers who turned on reduced motion. Everyone else can't pause a looping image, so
+use the normal version if movement could distract from the text.
 
 > [!NOTE]
 > This is an early preview. Links can still change until the first release.
