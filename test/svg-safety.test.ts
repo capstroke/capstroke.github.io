@@ -21,7 +21,7 @@ const unknownCss = (css: string) =>
     .replace(/@media \(prefers-(color-scheme:dark|reduced-motion:no-preference)\)/g, "")
     .replace(/@keyframes [a-z]+/g, "")
     .replace(/\b(translateY|cubic-bezier)\([-\d.,a-z]+\)/g, "")
-    .match(/[@()\\<"'/]|NaN|undefined|Infinity/g) ?? [];
+    .match(/[\w-]*\(|@[\w-]*|[\\<"'/]|NaN|undefined|null|Infinity/g) ?? [];
 
 function problems(svg: string): string[] {
   const found: string[] = [];
@@ -42,7 +42,7 @@ function problems(svg: string): string[] {
     if (!attributeNames) return found.push(`<${name}>`);
     for (const [attribute, value] of Object.entries(attributes)) {
       if (!attributeNames.includes(attribute)) found.push(`${name}[${attribute}]`);
-      if (/NaN|undefined|Infinity/.test(value)) found.push(`${name}[${attribute}]: ${value}`);
+      if (/NaN|undefined|null|Infinity/.test(value)) found.push(`${name}[${attribute}]: ${value}`);
       if (attribute === "id") ids.push(value);
       if (attribute === "aria-labelledby") references.push(value);
       if (attribute === "clip-path") {
@@ -59,7 +59,8 @@ function problems(svg: string): string[] {
   parser.write(svg).close();
 
   if (!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" ')) found.push("namespace");
-  if (!/<title id="t">[^<]+<\/title>/.test(svg)) found.push("title");
+  if (!/<title id="t">(?!undefined)[^<]*[^<\s][^<]*<\/title>/.test(svg)) found.push("title");
+  if (!/^<svg [^>]*role="img" aria-labelledby="t">/.test(svg)) found.push("label");
   if (new Set(ids).size !== ids.length) found.push("duplicate id");
   for (const id of references) if (!ids.includes(id)) found.push(`missing id: ${id}`);
   return found;
@@ -71,7 +72,7 @@ test.each([...images()])("%s is safe and small", (_, svg) => {
 });
 
 test("the check catches unsafe files", () => {
-  const start = `<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="t">`;
+  const start = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t">`;
   const wrap = (content: string) => `${start}<title id="t">Test</title>${content}</svg>`;
   expect(problems(wrap(""))).toEqual([]);
   for (const bad of [
@@ -89,12 +90,16 @@ test("the check catches unsafe files", () => {
     '<g clip-path="url(#c22)"/>',
     '<g transform="translate(NaN 0)"/>',
     '<path d="undefined"/>',
+    '<path d="null"/>',
     '<clipPath id="t"/>',
     "<g>",
   ]) {
     expect(problems(wrap(bad)), bad).not.toEqual([]);
   }
   expect(problems(`${start}</svg>`)).toContain("title");
+  expect(problems(`${start}<title id="t"> </title></svg>`)).toContain("title");
+  expect(problems(wrap("").replace(' role="img"', ""))).toContain("label");
+  expect(problems(wrap("<style>.a{transform:scale(2)}</style>"))).toEqual(["css: scale("]);
   expect(problems('<svg xmlns="http://example.com"><title id="t">Test</title></svg>')).toContain(
     "namespace",
   );

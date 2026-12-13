@@ -3,12 +3,17 @@ import { expect, test } from "vitest";
 import { lettering, shift } from "../packages/core/src/lettering.ts";
 
 const source = new URL("../packages/core/src/", import.meta.url);
+const files = readdirSync(source, { recursive: true, encoding: "utf8" });
 
 // TypeScript already rejects Node and browser APIs here. This closes the ways around it.
-test.each(readdirSync(source))("%s runs on any host", (file) => {
+test.each(files.filter((file) => file.endsWith(".ts")))("%s runs on any host", (file) => {
   const code = readFileSync(new URL(file, source), "utf8");
   expect(code).not.toMatch(/\/\/\/\s*<reference|globalThis|@ts-(ignore|nocheck|expect-error)/);
-  for (const [, from] of code.matchAll(/\bfrom\s+"([^"]+)"/g)) expect(from).toMatch(/^\.\//);
+  for (const [, from] of code.matchAll(
+    /^(?:(?:import|export|\}) .*\bfrom |import )"([^"]+)";$/gm,
+  )) {
+    expect(from).toMatch(/^\.\.?\//);
+  }
 });
 
 test("letters move without changing their shape", () => {
