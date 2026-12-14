@@ -43,6 +43,8 @@ export const keys: ReadonlyMap<string, Key> = new Map(
   [
     text("ctrl", "Ctrl", 1.5, "modifier"),
     text("shift", "Shift", 1.75, "modifier"),
+    text("leftshift", "Left Shift", 2.5, "modifier"),
+    text("rightshift", "Right Shift", 2.75, "modifier"),
     { id: "cmd", name: "Cmd", role: "modifier", width: 1.25, legend: { icon: "command" } } as const,
     ...letters,
     ...arrows,
