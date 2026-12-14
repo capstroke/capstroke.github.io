@@ -44,10 +44,13 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 header img {
   display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -80,9 +83,6 @@ input {
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition:
-    transform 90ms,
-    box-shadow 90ms;
 }
 
 .key:active,
@@ -198,6 +198,10 @@ legend {
 
 .hint {
   margin: 1.75rem 0 0;
+}
+
+.hint,
+.note {
   color: var(--muted);
 }
 
@@ -230,7 +234,6 @@ h2 {
 .tile img {
   display: block;
   zoom: 2.25;
-  transition: transform 90ms;
 }
 
 .tile code {
@@ -268,8 +271,10 @@ h2 {
   translate: -50% 0;
 }
 
+/* Not display: none, because screen readers only announce changes to visible elements. */
 .copied:empty {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
 }
 
 footer {
@@ -281,19 +286,37 @@ footer p {
   margin: 0.5rem 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  .key,
+  .tile img {
+    transition:
+      transform 90ms,
+      box-shadow 90ms;
   }
 }
 
-@media (max-width: 62rem) {
+@media (hover: none) {
+  .keyboard {
+    display: none;
+  }
+}
+
+/* High contrast mode removes all backgrounds, so the choice needs its own color. */
+@media (forced-colors: active) {
+  :checked + .key {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+@media (max-width: 72rem) {
   .three {
     display: none;
   }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 66rem) {
   .sheet {
     padding-top: 3rem;
   }

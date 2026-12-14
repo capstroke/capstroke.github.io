@@ -15,10 +15,10 @@ function update() {
   for (const tile of tiles) tile.querySelector("img").src = path(tile);
 }
 
-function say(text) {
+function say(text, stay = false) {
   status.textContent = text;
   clearTimeout(hide);
-  hide = setTimeout(() => (status.textContent = ""), 4000);
+  if (!stay) hide = setTimeout(() => (status.textContent = ""), 4000);
 }
 
 for (const tile of tiles) {
@@ -28,7 +28,7 @@ for (const tile of tiles) {
       await navigator.clipboard.writeText(markdown);
       say(`Copied: ${markdown}`);
     } catch {
-      say(markdown);
+      say(`Your browser didn't allow copying. Here is the text: ${markdown}`, true);
     }
   });
 }
@@ -44,16 +44,30 @@ function find(key) {
   return id.length === 1 ? ["wasd", "hjkl"].find((group) => group.includes(id)) : undefined;
 }
 
-function press(event, pressed) {
-  const id = find(event.key);
-  for (const tile of tiles) {
-    if (tile.dataset.id === id) tile.classList.toggle("pressed", pressed);
-  }
+/** Which physical key holds down which image. One image can be held by several keys. */
+const held = new Map();
+
+function show() {
+  const ids = [...held.values()];
+  for (const tile of tiles) tile.classList.toggle("pressed", ids.includes(tile.dataset.id));
 }
 
-addEventListener("keydown", (event) => press(event, true));
-addEventListener("keyup", (event) => press(event, false));
-addEventListener("blur", () => tiles.forEach((tile) => tile.classList.remove("pressed")));
+addEventListener("keydown", ({ key, code }) => {
+  const id = find(key);
+  if (id) held.set(code, id);
+  show();
+});
+addEventListener("keyup", ({ key, code }) => {
+  // macOS doesn't report the release of other keys while Cmd is down.
+  if (key === "Meta") held.clear();
+  else held.delete(code);
+  show();
+});
+addEventListener("blur", () => {
+  held.clear();
+  show();
+});
+
 form.addEventListener("change", update);
-// Browsers restore the last choice after a reload.
-update();
+// Browsers restore the last choice when you come back, some of them only after this script ran.
+addEventListener("pageshow", update);

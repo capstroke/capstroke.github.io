@@ -22,8 +22,8 @@ function tile(id: string, title: string, loops: boolean, theme: Theme): string {
   );
 }
 
-const group = (name: string, tiles: string[]) =>
-  `<section><h2>${name}</h2><div class="tiles">${tiles.join("")}</div></section>`;
+const group = (name: string, tiles: string[], note = "") =>
+  `<section><h2>${name}</h2>${note}<div class="tiles">${tiles.join("")}</div></section>`;
 
 /** `base` is empty where relative links work, so the page also opens straight from the disk. */
 function layout(title: string, content: string, base = ""): string {
@@ -48,7 +48,7 @@ function layout(title: string, content: string, base = ""): string {
 </head>
 <body>
 <header>
-<a href="/"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}wordmark-dark.svg"><img src="${base}wordmark-light.svg" alt="capstroke" width="206" height="44"></picture></a>
+<a href="${base || "#"}"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}wordmark-dark.svg"><img src="${base}wordmark-light.svg" alt="capstroke" width="206" height="44"></picture></a>
 <a class="key" href="${REPO}">GitHub</a>
 </header>
 ${content}
@@ -75,14 +75,14 @@ ${heading("Keycaps for your README")}
 <p>One link per image. They press themselves, so you don't have to.</p>
 </div>
 <div class="sheet">
-<img class="stray one" src="greenhouse/loop/esc.svg" alt="">
-<img class="stray two" src="proof/loop/click.svg" alt="">
-<img class="stray three" src="greenhouse/loop/wasd.svg" alt="">
+<img class="stray one" src="greenhouse/esc.svg" alt="">
+<img class="stray two" src="proof/click.svg" alt="">
+<img class="stray three" src="greenhouse/wasd.svg" alt="">
 <form>
 <fieldset><legend>Theme</legend>${themeChoices.join("")}</fieldset>
 <fieldset><legend>Press</legend><label><input type="radio" name="press" value="once" checked><span class="key">Once</span></label><label><input type="radio" name="press" value="loop"><span class="key">Again and again</span></label></fieldset>
 </form>
-<p class="hint">Click a key to copy it as Markdown. Or press one on your keyboard and see what happens.</p>
+<p class="hint">Click a key to copy it as Markdown.<span class="keyboard"> Or press one on your keyboard and see what happens.</span></p>
 ${group(
   "Groups",
   [...clusters.keys()].map((id) => tile(id, cluster(id).title, true, first)),
@@ -92,6 +92,7 @@ ${group("Mouse", singles.filter(isMouse).map(single))}
 ${group(
   "Shortcuts",
   shortcuts.map((id) => tile(id, chord(id.split("+")).title, false, first)),
+  `<p class="note">These always press once.</p>`,
 )}
 </div>
 <p class="copied" role="status"></p>
