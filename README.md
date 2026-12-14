@@ -30,6 +30,7 @@ To make an image larger, use HTML and set the `width`. GitHub ignores a larger `
 
 Each one comes in two themes, `proof` and `greenhouse`. You can see them all on
 [capstroke.github.io](https://capstroke.github.io). More keys are planned.
+[Tell me which one you need.](https://github.com/capstroke/capstroke.github.io/issues/new?template=missing-key.yml)
 
 ## Movement
 
@@ -62,6 +63,8 @@ pnpm install
 pnpm generate # writes all images to dist/
 pnpm check    # types, lint, formatting and tests
 ```
+
+Want to add a key or a theme? [CONTRIBUTING.md](CONTRIBUTING.md) shows you how.
 
 ## License
 
