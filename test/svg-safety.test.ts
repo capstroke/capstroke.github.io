@@ -1,7 +1,7 @@
 import { SaxesParser } from "saxes";
 import { expect, test } from "vitest";
 import { render, type Drawing } from "../packages/core/src/index.ts";
-import { images, loadThemes } from "../scripts/generate.ts";
+import { images, loadThemes } from "../scripts/images.ts";
 
 // These files end up in other people's READMEs, so anything not listed here fails.
 const allowed: Record<string, readonly string[]> = {
