@@ -56,7 +56,8 @@ function show() {
 }
 
 addEventListener("keydown", ({ key, code }) => {
-  held.set(code, find(key, code));
+  const ids = find(key, code);
+  if (ids.length) held.set(code, ids);
   show();
 });
 addEventListener("keyup", ({ key, code, shiftKey }) => {
