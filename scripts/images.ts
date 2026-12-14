@@ -13,7 +13,7 @@ export const loadThemes = (): Theme[] =>
 export const singles = [
   ..."space enter shift leftshift rightshift esc tab click rightclick".split(" "),
   ..."up down left right".split(" "),
-  ..."acdefhkmopqrstwxz1234",
+  ..."abcdefghijklmnopqrstuvwxyz1234",
 ];
 export const shortcuts = ["ctrl+shift+p", "cmd+k", "shift+click"];
 
