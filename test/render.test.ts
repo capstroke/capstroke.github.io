@@ -15,6 +15,7 @@ test("titles name the keys for screen readers", () => {
   expect(render(chord(["ctrl", "shift", "p"]), proof)).toContain(">Ctrl+Shift+P</title>");
   expect(render(chord(["shift", "click"]), proof)).toContain(">Shift+Left click</title>");
   expect(render(chord(["rightclick"]), proof)).toContain(">Right click</title>");
+  expect(render(chord(["leftshift"]), proof)).toContain(">Left Shift</title>");
   expect(cluster("arrows").title).toBe("Up arrow, Left arrow, Down arrow, Right arrow");
 });
 
