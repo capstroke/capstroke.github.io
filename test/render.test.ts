@@ -26,6 +26,20 @@ test("the README lists exactly the images that exist", () => {
   expect(listed.sort()).toEqual(existing.sort());
 });
 
+test("every image link in the README works and has the right alt text", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const existing = new Map(images());
+  const host = "https://capstroke.github.io/";
+  const links = [
+    ...[...readme.matchAll(/!\[(.+?)\]\((.+?)\)/g)].map(([, alt, url]) => ({ alt, url })),
+    ...[...readme.matchAll(/<img src="(.+?)" alt="(.+?)"/g)].map(([, url, alt]) => ({ alt, url })),
+  ].filter(({ url }) => url?.startsWith(host));
+  expect(links.length).toBeGreaterThan(10);
+  for (const { alt, url = "" } of links) {
+    expect(existing.get(url.slice(host.length)), url).toContain(`>${alt}</title>`);
+  }
+});
+
 test("keys are pressed in order and released within 2.5 seconds", () => {
   const drawings = [chord(["ctrl", "shift", "cmd", "p"]), ...[...clusters.keys()].map(cluster)];
   for (const { keys } of drawings) {
