@@ -50,12 +50,15 @@ The controls of a small game, first as plain text and then with capstroke:
 
 ## Keys
 
-|           | Names                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| Groups    | `wasd` `arrows` `hjkl`                                                                           |
-| Keys      | `space` `enter` `shift` `leftshift` `rightshift` `esc` `tab` `c` `e` `f` `m` `p` `q` `r` `x` `z` |
-| Mouse     | `click` `rightclick`                                                                             |
-| Shortcuts | `ctrl+shift+p` `cmd+k` `shift+click`                                                             |
+|           | Names                                                               |
+| --------- | ------------------------------------------------------------------- |
+| Groups    | `wasd` `arrows` `hjkl`                                              |
+| Keys      | `space` `enter` `shift` `leftshift` `rightshift` `esc` `tab`        |
+| Arrows    | `up` `down` `left` `right`                                          |
+| Letters   | `a` `c` `d` `e` `f` `h` `k` `m` `o` `p` `q` `r` `s` `t` `w` `x` `z` |
+| Numbers   | `1` `2` `3` `4`                                                     |
+| Mouse     | `click` `rightclick`                                                |
+| Shortcuts | `ctrl+shift+p` `cmd+k` `shift+click`                                |
 
 Each one comes in two themes, `proof` and `greenhouse`. You can see them all on
 [capstroke.github.io](https://capstroke.github.io). More keys are planned.

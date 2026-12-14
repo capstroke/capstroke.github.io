@@ -34,17 +34,28 @@ for (const tile of tiles) {
 }
 
 // The browser keeps its own shortcuts. The page only shows which key was pressed.
-const names = { " ": "space", Escape: "esc" };
-const arrows = /^Arrow/;
+const names = {
+  " ": "space",
+  Escape: "esc",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+};
+const groups = {
+  wasd: ["w", "a", "s", "d"],
+  arrows: ["up", "down", "left", "right"],
+  hjkl: ["h", "j", "k", "l"],
+};
 /** Keys that exist twice and also have an image for each side. */
 const sides = { ShiftLeft: "leftshift", ShiftRight: "rightshift" };
 
 function find(key, code) {
-  if (arrows.test(key)) return ["arrows"];
   const id = names[key] ?? key.toLowerCase();
-  const ids = [id, sides[code]].filter((id) => tiles.some(({ dataset }) => dataset.id === id));
-  if (ids.length || id.length > 1) return ids;
-  return ["wasd", "hjkl"].filter((group) => group.includes(id)).slice(0, 1);
+  const inGroups = Object.keys(groups).filter((group) => groups[group].includes(id));
+  return [id, sides[code], ...inGroups].filter((id) =>
+    tiles.some(({ dataset }) => dataset.id === id),
+  );
 }
 
 /** Which physical key holds down which images. One image can be held by several keys. */

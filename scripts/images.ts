@@ -10,8 +10,11 @@ export const loadThemes = (): Theme[] =>
     .map((file) => JSON.parse(readFileSync(new URL(`themes/${file}`, root), "utf8")) as Theme);
 
 // New keys go here and into the table in the README.
-export const singles =
-  "space enter shift leftshift rightshift esc tab click rightclick c e f m p q r x z".split(" ");
+export const singles = [
+  ..."space enter shift leftshift rightshift esc tab click rightclick".split(" "),
+  ..."up down left right".split(" "),
+  ..."acdefhkmopqrstwxz1234",
+];
 export const shortcuts = ["ctrl+shift+p", "cmd+k", "shift+click"];
 
 /** Every image as [path, content], for example ["proof/cmd+k.svg", "<svg ...>"]. */
