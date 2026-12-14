@@ -21,7 +21,15 @@ const text = (id: string, label: string, width: number, role: Role): Key => ({
   legend: { text: label },
 });
 
-const letters = [..."adhjklpsw"].map((c) => text(c, c.toUpperCase(), 1, "base"));
+const letters = [..."acdefhjklmpqrswxz"].map((c) => text(c, c.toUpperCase(), 1, "base"));
+
+const click = (id: string, name: string, mouse: MouseButton): Key => ({
+  id,
+  name,
+  role: "accent",
+  width: 1,
+  legend: { mouse },
+});
 
 const arrows = (["up", "down", "left", "right"] as const).map((id): Key => ({
   id,
@@ -38,15 +46,12 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     { id: "cmd", name: "Cmd", role: "modifier", width: 1.25, legend: { icon: "command" } } as const,
     ...letters,
     ...arrows,
+    text("esc", "Esc", 1.25, "modifier"),
+    text("tab", "Tab", 1.5, "modifier"),
     text("space", "Space", 3, "base"),
     text("enter", "Enter", 2, "accent"),
-    {
-      id: "click",
-      name: "Left click",
-      role: "accent",
-      width: 1,
-      legend: { mouse: "left" },
-    } as const,
+    click("click", "Left click", "left"),
+    click("rightclick", "Right click", "right"),
   ].map((key) => [key.id, key]),
 );
 

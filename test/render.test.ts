@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { chord, cluster, clusters, render } from "../packages/core/src/index.ts";
 import { CYCLE } from "../packages/core/src/render.ts";
@@ -13,7 +14,16 @@ test.each([...images([proof])])("%s looks the same", async (path, svg) => {
 test("titles name the keys for screen readers", () => {
   expect(render(chord(["ctrl", "shift", "p"]), proof)).toContain(">Ctrl+Shift+P</title>");
   expect(render(chord(["shift", "click"]), proof)).toContain(">Shift+Left click</title>");
+  expect(render(chord(["rightclick"]), proof)).toContain(">Right click</title>");
   expect(cluster("arrows").title).toBe("Up arrow, Left arrow, Down arrow, Right arrow");
+});
+
+test("the README lists exactly the images that exist", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const table = readme.slice(readme.indexOf("| Groups"), readme.indexOf("Each one comes"));
+  const listed = [...table.matchAll(/`([^`]+)`/g)].map(([, name]) => `proof/${name}.svg`);
+  const existing = [...images([proof])].map(([path]) => path).filter((p) => !p.includes("/loop/"));
+  expect(listed.sort()).toEqual(existing.sort());
 });
 
 test("keys are pressed in order and released within 2.5 seconds", () => {
