@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { contrast, type Palette } from "../packages/core/src/index.ts";
-import { loadThemes } from "../scripts/generate.ts";
+import { loadThemes } from "../scripts/images.ts";
 
 const GITHUB_LIGHT = "#ffffff";
 const GITHUB_DARK = "#0d1117";

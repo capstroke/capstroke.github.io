@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { chord, cluster, clusters, render } from "../packages/core/src/index.ts";
 import { CYCLE } from "../packages/core/src/render.ts";
-import { images, loadThemes } from "../scripts/generate.ts";
+import { images, loadThemes } from "../scripts/images.ts";
 
 const proof = loadThemes().find(({ id }) => id === "proof")!;
 

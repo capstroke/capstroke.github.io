@@ -1,0 +1,337 @@
+:root {
+  --ground: #f2b53a;
+  --ink: #24272a;
+  --sheet: #fff;
+  --sheet-edge: #d8d1bd;
+  --muted: #59636e;
+  --line: #d1d9e0;
+  --key: #efead8;
+  --key-edge: #b5ad95;
+  font:
+    1.0625rem/1.5 ui-rounded,
+    "SF Pro Rounded",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+/* The sheet looks like a README on GitHub, so the keys appear the way readers will see them. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #24272a;
+    --ink: #f1f0eb;
+    --sheet: #0d1117;
+    --sheet-edge: #000;
+    --muted: #9198a1;
+    --line: #3d444d;
+    --key: #3a3e42;
+    --key-edge: #141617;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+header img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hidden,
+input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.key {
+  display: inline-block;
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 0.5rem;
+  color: var(--ink);
+  background: var(--key);
+  box-shadow: 0 5px 0 var(--key-edge);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.key:active,
+:checked + .key {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--key-edge);
+}
+
+:checked + .key,
+.actions .key:not(.light) {
+  --key: #cf4625;
+  --key-edge: #8c2c14;
+  color: #fff;
+}
+
+:focus-visible + .key {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.intro {
+  max-width: 46rem;
+  margin: clamp(2.5rem, 7vw, 4.5rem) 0 clamp(3rem, 7vw, 4.5rem);
+}
+
+.intro p {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+h1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem clamp(0.9rem, 2.6vw, 1.75rem);
+  margin: 0;
+}
+
+h1 svg {
+  height: clamp(3.2rem, 9.5vw, 5.75rem);
+  overflow: visible;
+}
+
+h1 path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sheet {
+  position: relative;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 1rem;
+  background: var(--sheet);
+  box-shadow: 0 10px 0 var(--sheet-edge);
+}
+
+.stray {
+  position: absolute;
+  height: 5.5rem;
+  pointer-events: none;
+}
+
+.one {
+  top: -3.4rem;
+  right: 8.5rem;
+  rotate: -9deg;
+}
+
+.two {
+  top: -2.6rem;
+  right: 2rem;
+  rotate: 13deg;
+}
+
+.three {
+  top: -21rem;
+  right: 0.5rem;
+  height: 11rem;
+  rotate: 7deg;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  margin-right: 0.25rem;
+  padding: 0;
+}
+
+.hint {
+  margin: 1.75rem 0 0;
+}
+
+.hint,
+.note {
+  color: var(--muted);
+}
+
+h2 {
+  margin: 2.25rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.25rem;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 0.75rem;
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+
+.tile img {
+  display: block;
+  zoom: 2.25;
+}
+
+.tile code {
+  font:
+    0.875rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.tile:hover code {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.tile:active img,
+.tile.pressed img {
+  transform: translateY(2px) scale(0.96);
+}
+
+.copied {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  color: #f1f0eb;
+  background: #2f6b4f;
+  box-shadow: 0 5px 0 #173a2a;
+  overflow-wrap: anywhere;
+  translate: -50% 0;
+}
+
+/* Not display: none, because screen readers only announce changes to visible elements. */
+.copied:empty {
+  opacity: 0;
+  pointer-events: none;
+}
+
+footer {
+  max-width: 44rem;
+  margin-top: 3.5rem;
+}
+
+footer p {
+  margin: 0.5rem 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .key,
+  .tile img {
+    transition:
+      transform 90ms,
+      box-shadow 90ms;
+  }
+}
+
+@media (hover: none) {
+  .keyboard {
+    display: none;
+  }
+}
+
+/* High contrast mode removes all backgrounds, so the choice needs its own color. */
+@media (forced-colors: active) {
+  :checked + .key {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+@media (max-width: 72rem) {
+  .three {
+    display: none;
+  }
+}
+
+@media (max-width: 66rem) {
+  .sheet {
+    padding-top: 3rem;
+  }
+
+  .stray {
+    height: 3.75rem;
+  }
+
+  .one {
+    top: -2rem;
+    right: 5.25rem;
+  }
+
+  .two {
+    top: -1.6rem;
+    right: 1.25rem;
+  }
+}
