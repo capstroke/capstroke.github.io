@@ -45,6 +45,7 @@ Please don't use company logos, such as the Windows or PlayStation symbols.
 
 - Keep each one to a single topic.
 - If an existing image changes, say why. Other people already use these links.
+- The `preview` check makes a picture of all keys and themes. Open its summary to see yours.
 - The first checks wait until I approve them. That is a security setting and has nothing to do with
   you.
 
