@@ -18,14 +18,15 @@ const heading = (text: string) =>
 function tile(id: string, title: string, loops: boolean, theme: Theme): string {
   return (
     `<button class="tile" data-id="${id}" data-title="${title}"${loops ? " data-loops" : ""}>` +
-    `<img src="/${theme.id}/${id}.svg" alt="${title}"><code>${id}</code></button>`
+    `<img src="${theme.id}/${id}.svg" alt="${title}"><code>${id}</code></button>`
   );
 }
 
 const group = (name: string, tiles: string[]) =>
   `<section><h2>${name}</h2><div class="tiles">${tiles.join("")}</div></section>`;
 
-function layout(title: string, content: string): string {
+/** `base` is empty where relative links work, so the page also opens straight from the disk. */
+function layout(title: string, content: string, base = ""): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,14 +41,14 @@ function layout(title: string, content: string): string {
 <meta property="og:url" content="https://capstroke.github.io/">
 <meta property="og:image" content="https://capstroke.github.io/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="${base}favicon.ico" sizes="32x32">
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+<link rel="stylesheet" href="${base}style.css">
 </head>
 <body>
 <header>
-<a href="/"><picture><source media="(prefers-color-scheme: dark)" srcset="/wordmark-dark.svg"><img src="/wordmark-light.svg" alt="capstroke" width="206" height="44"></picture></a>
+<a href="/"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}wordmark-dark.svg"><img src="${base}wordmark-light.svg" alt="capstroke" width="206" height="44"></picture></a>
 <a class="key" href="${REPO}">GitHub</a>
 </header>
 ${content}
@@ -74,9 +75,9 @@ ${heading("Keycaps for your README")}
 <p>One link per image. They press themselves, so you don't have to.</p>
 </div>
 <div class="sheet">
-<img class="stray one" src="/greenhouse/loop/esc.svg" alt="">
-<img class="stray two" src="/proof/loop/click.svg" alt="">
-<img class="stray three" src="/greenhouse/loop/wasd.svg" alt="">
+<img class="stray one" src="greenhouse/loop/esc.svg" alt="">
+<img class="stray two" src="proof/loop/click.svg" alt="">
+<img class="stray three" src="greenhouse/loop/wasd.svg" alt="">
 <form>
 <fieldset><legend>Theme</legend>${themeChoices.join("")}</fieldset>
 <fieldset><legend>Press</legend><label><input type="radio" name="press" value="once" checked><span class="key">Once</span></label><label><input type="radio" name="press" value="loop"><span class="key">Again and again</span></label></fieldset>
@@ -99,7 +100,7 @@ ${group(
 <p>This is an early preview. Links can still change until the first release.</p>
 <p>Is your favorite key missing? <a href="${REPO}/issues/new?template=missing-key.yml">Tell me which one.</a> The images are free to use anywhere, without credit.</p>
 </footer>
-<script src="/script.js"></script>`,
+<script src="script.js"></script>`,
   );
 }
 
@@ -113,4 +114,5 @@ ${heading("This key fell off")}
 <p class="actions"><a class="key" href="/">See all keys</a> <a class="key light" href="${REPO}/issues/new?template=missing-key.yml">Ask for a key</a></p>
 </div>
 </main>`,
+    "/",
   );

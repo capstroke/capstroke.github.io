@@ -14,12 +14,19 @@ test("the overview shows every image and theme", () => {
   for (const { id } of themes) expect(overview).toContain(`name="theme" value="${id}"`);
 });
 
-test("pages load nothing from other sites", () => {
+test("pages allow no inline code and load nothing from other sites", () => {
   for (const page of [overview, missingPage()]) {
-    expect(page).toContain("default-src 'none'");
-    expect(page).not.toMatch(/ on[a-z]+=|<style|<script>/);
+    const [, policy] = page.match(/Content-Security-Policy" content="([^"]+)"/) ?? [];
+    expect(policy?.split("; ")).toEqual([
+      "default-src 'none'",
+      "img-src 'self'",
+      "style-src 'self'",
+      "script-src 'self'",
+      "base-uri 'none'",
+      "form-action 'none'",
+    ]);
     for (const [, source] of page.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
-      expect(source).toMatch(/^\/[a-z]/);
+      expect(source).toMatch(/^\/?[a-z][^:]*$/);
     }
   }
 });

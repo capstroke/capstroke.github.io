@@ -1,3 +1,5 @@
+const SITE = "https://capstroke.github.io/";
+
 const tiles = [...document.querySelectorAll(".tile")];
 const form = document.querySelector("form");
 const status = document.querySelector(".copied");
@@ -6,7 +8,7 @@ let hide;
 const path = ({ dataset }) => {
   const choice = new FormData(form);
   const loop = choice.get("press") === "loop" && "loops" in dataset;
-  return `/${choice.get("theme")}/${loop ? "loop/" : ""}${dataset.id}.svg`;
+  return `${choice.get("theme")}/${loop ? "loop/" : ""}${dataset.id}.svg`;
 };
 
 function update() {
@@ -21,7 +23,7 @@ function say(text) {
 
 for (const tile of tiles) {
   tile.addEventListener("click", async () => {
-    const markdown = `![${tile.dataset.title}](${location.origin}${path(tile)})`;
+    const markdown = `![${tile.dataset.title}](${SITE}${path(tile)})`;
     try {
       await navigator.clipboard.writeText(markdown);
       say(`Copied: ${markdown}`);
