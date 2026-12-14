@@ -1,0 +1,23 @@
+name: A key is missing
+description: Tell me which key or shortcut you need.
+title: "Key: "
+labels: [enhancement]
+body:
+  - type: input
+    id: keys
+    attributes:
+      label: Which keys or shortcuts?
+      placeholder: "f5, backspace, ctrl+s"
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: Where would you use them?
+      description: A link to your project helps me decide what to draw first.
+      placeholder: https://github.com/you/your-game
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: For example what the key should say, or how it looks on your keyboard.
