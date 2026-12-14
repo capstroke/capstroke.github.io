@@ -19,6 +19,35 @@ To make an image larger, use HTML and set the `width`. GitHub ignores a larger `
 <img src="https://capstroke.github.io/greenhouse/wasd.svg" alt="W, A, S, D" width="140" />
 ```
 
+## Example
+
+The controls of a small game, first as plain text and then with capstroke:
+
+| Action  | Plain text | capstroke                                                  |
+| ------- | ---------- | ---------------------------------------------------------- |
+| Move    | WASD       | ![W, A, S, D](https://capstroke.github.io/proof/wasd.svg)  |
+| Jump    | Space      | ![Space](https://capstroke.github.io/proof/space.svg)      |
+| Sprint  | Shift      | ![Shift](https://capstroke.github.io/proof/shift.svg)      |
+| Attack  | Left click | ![Left click](https://capstroke.github.io/proof/click.svg) |
+| Pick up | E          | ![E](https://capstroke.github.io/proof/e.svg)              |
+| Pause   | Esc        | ![Esc](https://capstroke.github.io/proof/esc.svg)          |
+
+<details>
+<summary>Copy this table for your game</summary>
+
+```md
+| Action  | Keys                                                       |
+| ------- | ---------------------------------------------------------- |
+| Move    | ![W, A, S, D](https://capstroke.github.io/proof/wasd.svg)  |
+| Jump    | ![Space](https://capstroke.github.io/proof/space.svg)      |
+| Sprint  | ![Shift](https://capstroke.github.io/proof/shift.svg)      |
+| Attack  | ![Left click](https://capstroke.github.io/proof/click.svg) |
+| Pick up | ![E](https://capstroke.github.io/proof/e.svg)              |
+| Pause   | ![Esc](https://capstroke.github.io/proof/esc.svg)          |
+```
+
+</details>
+
 ## Keys
 
 |           | Names                                                                   |

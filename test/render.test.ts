@@ -26,6 +26,28 @@ test("the README lists exactly the images that exist", () => {
   expect(listed.sort()).toEqual(existing.sort());
 });
 
+test("every image link in the README works and has the right alt text", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const existing = new Map(images());
+  const host = "https://capstroke.github.io/";
+  const attribute = (tag: string, name: string) => tag.match(new RegExp(` ${name}="(.*?)"`))?.[1];
+  const links = [
+    ...[...readme.matchAll(/!\[(.*?)\]\((.*?)\)/g)].map(([, alt, url = ""]) => ({ alt, url })),
+    ...[...readme.matchAll(/<img\s[^>]*>/g)].map(([tag]) => ({
+      alt: attribute(tag, "alt"),
+      url: attribute(tag, "src") ?? "",
+    })),
+  ];
+  const keycaps = links.filter(({ url }) => /^$|^https?:\/\/capstroke\./.test(url));
+  expect(keycaps.length).toBeGreaterThan(10);
+  for (const { alt, url } of keycaps) {
+    expect(url.startsWith(host), `"${url}" is not on ${host}`).toBe(true);
+    const svg = existing.get(url.slice(host.length)) ?? "";
+    expect(svg, `${url} does not exist`).not.toBe("");
+    expect(svg, url).toContain(`>${alt}</title>`);
+  }
+});
+
 test("keys are pressed in order and released within 2.5 seconds", () => {
   const drawings = [chord(["ctrl", "shift", "cmd", "p"]), ...[...clusters.keys()].map(cluster)];
   for (const { keys } of drawings) {
