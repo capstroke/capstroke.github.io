@@ -155,7 +155,7 @@ export interface RenderOptions {
 }
 
 /** Size of the image in px. */
-export function size({ keys }: Drawing): { width: number; height: number } {
+export function imageSize({ keys }: Drawing): { width: number; height: number } {
   return {
     width: Math.max(...keys.map(({ key, x }) => x + capWidth(key))),
     height: Math.max(...keys.map(({ y }) => y + HEIGHT)),
@@ -169,7 +169,7 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const widths = new Set(
     drawing.keys.filter(({ key }) => !("mouse" in key.legend)).map(({ key }) => capWidth(key)),
   );
-  const { width, height } = size(drawing);
+  const { width, height } = imageSize(drawing);
 
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +
