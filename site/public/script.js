@@ -38,6 +38,8 @@ const names = {
   " ": "space",
   Control: "ctrl",
   Meta: "cmd",
+  // Firefox before version 118.
+  OS: "cmd",
   Escape: "esc",
   ArrowUp: "up",
   ArrowDown: "down",
@@ -79,15 +81,22 @@ function show() {
 }
 
 addEventListener("keydown", ({ key, code }) => {
+  // Windows sends a Control keydown before AltGr, but nobody pressed Ctrl.
+  if (key === "AltGraph") held.delete("ControlLeft");
   const ids = find(key, code);
   if (ids.length) held.set(code, ids);
   show();
 });
 addEventListener("keyup", (event) => {
   const { key, code } = event;
-  // macOS doesn't report the release of other keys while Cmd is down.
-  if (key === "Meta") held.clear();
-  else held.delete(code);
+  // macOS doesn't report the release of other keys while Cmd is down. It does for modifiers.
+  if (key === "Meta" || key === "OS") {
+    for (const down of held.keys()) {
+      if (!/^(Shift|Control|Alt)/.test(down)) held.delete(down);
+    }
+  } else {
+    held.delete(code);
+  }
   // Windows only reports the last Shift that is released. Once the modifier is up, both sides are.
   if (key in pairs && !event.getModifierState(key)) {
     for (const side of pairs[key]) held.delete(side);
