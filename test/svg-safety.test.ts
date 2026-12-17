@@ -20,7 +20,7 @@ const unknownCss = (css: string) =>
   css
     .replace(/@media \(prefers-(color-scheme:dark|reduced-motion:no-preference)\)/g, "")
     .replace(/@keyframes [a-z]+/g, "")
-    .replace(/\b(translateY|cubic-bezier)\([-\d.,a-z]+\)/g, "")
+    .replace(/\b(translate[XY]|cubic-bezier)\([-\d.,a-z]+\)/g, "")
     .match(/[\w-]*\(|@[\w-]*|[\\<"'/]|NaN|undefined|null|Infinity/g) ?? [];
 
 function problems(svg: string): string[] {
@@ -100,6 +100,10 @@ test("the check catches unsafe files", () => {
   expect(problems(`${start}<title id="t"> </title></svg>`)).toContain("title");
   expect(problems(wrap("").replace(' role="img"', ""))).toContain("label");
   expect(problems(wrap("<style>.a{transform:scale(2)}</style>"))).toEqual(["css: scale("]);
+  expect(problems(wrap("<style>.a{transform:rotate(9deg)}</style>"))).toEqual(["css: rotate("]);
+  expect(problems(wrap("<style>.a{transform:translate(1px,2px)}</style>"))).toEqual([
+    "css: translate(",
+  ]);
   expect(problems('<svg xmlns="http://example.com"><title id="t">Test</title></svg>')).toContain(
     "namespace",
   );

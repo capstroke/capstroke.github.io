@@ -93,12 +93,14 @@ test("shortcuts that are held together can't loop", () => {
 test.each([false, true])(
   "nothing moves when the reader prefers reduced motion (loop: %s)",
   (loop) => {
-    const svg = render(cluster("wasd"), proof, { loop });
-    const beforeMotionQuery = svg.slice(
-      0,
-      svg.indexOf("@media (prefers-reduced-motion:no-preference)"),
-    );
-    expect(beforeMotionQuery).not.toMatch(/animation|@keyframes/);
+    for (const drawing of [cluster("wasd"), chord(["drag"]), chord(["scroll"])]) {
+      const svg = render(drawing, proof, { loop });
+      const beforeMotionQuery = svg.slice(
+        0,
+        svg.indexOf("@media (prefers-reduced-motion:no-preference)"),
+      );
+      expect(beforeMotionQuery, drawing.title).not.toMatch(/animation|@keyframes|translate[XY]/);
+    }
   },
 );
 

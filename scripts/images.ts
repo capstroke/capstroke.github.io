@@ -32,7 +32,18 @@ export const singles: Topics = {
   Arrows: ["up", "down", "left", "right"],
   Letters: [..."abcdefghijklmnopqrstuvwxyz"],
   Numbers: [..."1234567890"],
-  Mouse: ["click", "rightclick"],
+  Mouse: [
+    "click",
+    "rightclick",
+    "middleclick",
+    "scroll",
+    "scrollup",
+    "scrolldown",
+    "mousemove",
+    "drag",
+    "rightdrag",
+    "middledrag",
+  ],
 };
 export const shortcuts: Topics = {
   "Ctrl and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `ctrl+${letter}`),

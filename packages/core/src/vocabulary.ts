@@ -1,7 +1,13 @@
 import type { IconId } from "./icons.ts";
 import type { Role } from "./theme.ts";
 
-export type MouseButton = "left" | "right";
+export type MouseButton = "left" | "right" | "middle";
+
+/** What a mouse picture shows: a highlighted button, a movement, or both for a drag. */
+export interface MouseAction {
+  button?: MouseButton;
+  motion?: "move" | "scroll" | "up" | "down";
+}
 
 export interface Key {
   id: string;
@@ -10,7 +16,7 @@ export interface Key {
   role: Role;
   /** Width in keyboard units, where a letter key is 1. */
   width: number;
-  legend: { text: string } | { icon: IconId } | { mouse: MouseButton };
+  legend: { text: string } | { icon: IconId } | { mouse: MouseAction };
 }
 
 const text = (id: string, label: string, width: number, role: Role): Key => ({
@@ -24,12 +30,13 @@ const text = (id: string, label: string, width: number, role: Role): Key => ({
 const letters = [..."abcdefghijklmnopqrstuvwxyz"].map((c) => text(c, c.toUpperCase(), 1, "base"));
 const numbers = [..."1234567890"].map((c) => text(c, c, 1, "base"));
 
-const click = (id: string, name: string, mouse: MouseButton): Key => ({
+/** A picture with a movement needs room for the marks next to the mouse. */
+const mouse = (id: string, name: string, action: MouseAction): Key => ({
   id,
   name,
   role: "accent",
-  width: 1,
-  legend: { mouse },
+  width: action.motion ? 1.5 : 1,
+  legend: { mouse: action },
 });
 
 const arrows = (["up", "down", "left", "right"] as const).map((id): Key => ({
@@ -74,8 +81,16 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     text("tab", "Tab", 1.5, "modifier"),
     text("space", "Space", 3, "base"),
     text("enter", "Enter", 2, "accent"),
-    click("click", "Left click", "left"),
-    click("rightclick", "Right click", "right"),
+    mouse("click", "Left click", { button: "left" }),
+    mouse("rightclick", "Right click", { button: "right" }),
+    mouse("middleclick", "Middle click", { button: "middle" }),
+    mouse("scroll", "Scroll", { motion: "scroll" }),
+    mouse("scrollup", "Scroll up", { motion: "up" }),
+    mouse("scrolldown", "Scroll down", { motion: "down" }),
+    mouse("mousemove", "Move mouse", { motion: "move" }),
+    mouse("drag", "Left drag", { button: "left", motion: "move" }),
+    mouse("rightdrag", "Right drag", { button: "right", motion: "move" }),
+    mouse("middledrag", "Middle drag", { button: "middle", motion: "move" }),
   ].map((key) => [key.id, key]),
 );
 
