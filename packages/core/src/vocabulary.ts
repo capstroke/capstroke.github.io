@@ -22,7 +22,7 @@ const text = (id: string, label: string, width: number, role: Role): Key => ({
 });
 
 const letters = [..."abcdefghijklmnopqrstuvwxyz"].map((c) => text(c, c.toUpperCase(), 1, "base"));
-const numbers = [..."1234"].map((c) => text(c, c, 1, "base"));
+const numbers = [..."1234567890"].map((c) => text(c, c, 1, "base"));
 
 const click = (id: string, name: string, mouse: MouseButton): Key => ({
   id,
