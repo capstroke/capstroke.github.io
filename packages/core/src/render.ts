@@ -154,6 +154,14 @@ export interface RenderOptions {
   loop?: boolean;
 }
 
+/** Size of the image in px. */
+export function size({ keys }: Drawing): { width: number; height: number } {
+  return {
+    width: Math.max(...keys.map(({ key, x }) => x + capWidth(key))),
+    height: Math.max(...keys.map(({ y }) => y + HEIGHT)),
+  };
+}
+
 export function render(drawing: Drawing, theme: Theme, options: RenderOptions = {}): string {
   const roles = new Set(drawing.keys.map(({ key }) => key.role));
   const hasMouse = drawing.keys.some(({ key }) => "mouse" in key.legend);
@@ -161,8 +169,7 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const widths = new Set(
     drawing.keys.filter(({ key }) => !("mouse" in key.legend)).map(({ key }) => capWidth(key)),
   );
-  const width = Math.max(...drawing.keys.map(({ key, x }) => x + capWidth(key)));
-  const height = Math.max(...drawing.keys.map(({ y }) => y + HEIGHT));
+  const { width, height } = size(drawing);
 
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +

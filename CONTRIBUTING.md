@@ -37,7 +37,8 @@ background. Please don't name a theme after a company or a keycap set you can bu
    [Names](README.md#names) in the README. `pnpm check` tells you when the label needs a wider key.
 2. If a letter doesn't exist yet, draw it in `packages/core/src/lettering.ts`. Each one is a single
    line, and the comment at the top explains the size.
-3. Add the name to `singles` in `scripts/images.ts` and to the table in the README.
+3. Add the name to its topic in `singles` in `scripts/images.ts`, and to the same row of the table
+   in the README.
 4. Run `pnpm test -u` to save the new images for comparison, then look at them.
 
 Please don't use company logos, such as the Windows or PlayStation symbols.
