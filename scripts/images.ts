@@ -14,7 +14,21 @@ export type Topics = Readonly<Record<string, readonly string[]>>;
 
 // New keys go into their topic here and into the same row of the tables in the README.
 export const singles: Topics = {
-  Keys: ["space", "enter", "shift", "leftshift", "rightshift", "esc", "tab"],
+  Keys: ["space", "enter", "esc", "tab"],
+  Modifiers: [
+    "shift",
+    "leftshift",
+    "rightshift",
+    "ctrl",
+    "cmd",
+    "alt",
+    "opt",
+    "win",
+    "super",
+    "fn",
+    "leftctrl",
+    "rightctrl",
+  ],
   Arrows: ["up", "down", "left", "right"],
   Letters: [..."abcdefghijklmnopqrstuvwxyz"],
   Numbers: [..."1234"],
