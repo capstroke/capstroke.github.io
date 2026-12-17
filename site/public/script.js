@@ -66,7 +66,7 @@ const exists = (id) => tiles.some(({ dataset }) => dataset.id === id);
 
 function find(key, code) {
   let id = names[key] ?? key.toLowerCase();
-  // French keyboards give & é " and so on on the digit row without Shift.
+  // Shift and layouts like French give & é % and so on on the digit row.
   if (!exists(id) && /^Digit\d$/.test(code)) id = code.slice(-1);
   const inGroups = Object.keys(groups).filter((group) => groups[group].includes(id));
   return [id, ...(prints[id] ?? []), sides[code], ...inGroups].filter(exists);
