@@ -3,7 +3,7 @@ import {
   chord,
   cluster,
   clusters,
-  size,
+  imageSize,
   type Drawing,
   type Theme,
 } from "../packages/core/src/index.ts";
@@ -25,7 +25,7 @@ const heading = (text: string) =>
 /** Lazy images with their real size, so a long page only loads what is on screen. */
 function tile(id: string, drawing: Drawing, loops: boolean, theme: Theme): string {
   const { title } = drawing;
-  const { width, height } = size(drawing);
+  const { width, height } = imageSize(drawing);
   return (
     `<button class="tile" data-id="${id}" data-title="${title}"${loops ? " data-loops" : ""}>` +
     `<img src="${theme.id}/${id}.svg" alt="${title}" width="${width}" height="${height}" loading="lazy">` +
@@ -34,8 +34,8 @@ function tile(id: string, drawing: Drawing, loops: boolean, theme: Theme): strin
 }
 
 const tiles = (list: string[]) => `<div class="tiles">${list.join("")}</div>`;
-const section = (heading: string, content: string) =>
-  `<section><h2>${heading}</h2>${content}</section>`;
+const section = (title: string, content: string) =>
+  `<section><h2>${title}</h2>${content}</section>`;
 
 /** `base` is empty where relative links work, so the page also opens straight from the disk. */
 function layout(title: string, content: string, base = ""): string {
