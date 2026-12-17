@@ -62,9 +62,10 @@ The controls of a small game, first as plain text and then with capstroke:
 <details>
 <summary>All shortcuts</summary>
 
-|       | Names                                |
-| ----- | ------------------------------------ |
-| Other | `ctrl+shift+p` `cmd+k` `shift+click` |
+|                   | Names                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Ctrl and a letter | `ctrl+a` `ctrl+b` `ctrl+c` `ctrl+d` `ctrl+e` `ctrl+f` `ctrl+g` `ctrl+h` `ctrl+i` `ctrl+j` `ctrl+k` `ctrl+l` `ctrl+m` |
+| Other             | `ctrl+shift+p` `cmd+k` `shift+click`                                                                                 |
 
 </details>
 
