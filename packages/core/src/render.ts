@@ -97,8 +97,9 @@ const WHEEL = `x="8.5" y="2.75" width="5" height="7.5" rx="2.5"`;
 const MARKS = {
   up: "M24.25 8L27.5 4.75L30.75 8",
   down: "M24.25 14L27.5 17.25L30.75 14",
-  left: "M5 7.75L1.75 11L5 14.25",
-  right: "M29 7.75L32.25 11L29 14.25",
+  // Far enough out that the mouse doesn't touch them at the end of its movement.
+  left: "M4.5 7.75L1.25 11L4.5 14.25",
+  right: "M29.5 7.75L32.75 11L29.5 14.25",
 };
 
 /** `timing` is the class that gives the shapes the press and release times of their key. */
