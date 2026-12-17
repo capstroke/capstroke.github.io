@@ -31,7 +31,7 @@ export const singles: Topics = {
   ],
   Arrows: ["up", "down", "left", "right"],
   Letters: [..."abcdefghijklmnopqrstuvwxyz"],
-  Numbers: [..."1234"],
+  Numbers: [..."1234567890"],
   Mouse: ["click", "rightclick"],
 };
 export const shortcuts: Topics = {

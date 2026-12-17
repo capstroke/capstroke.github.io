@@ -60,12 +60,14 @@ const sides = {
 };
 const pairs = { Shift: ["ShiftLeft", "ShiftRight"], Control: ["ControlLeft", "ControlRight"] };
 
+const exists = (id) => tiles.some(({ dataset }) => dataset.id === id);
+
 function find(key, code) {
-  const id = names[key] ?? key.toLowerCase();
+  let id = names[key] ?? key.toLowerCase();
+  // French keyboards give & é " and so on on the digit row without Shift.
+  if (!exists(id) && /^Digit\d$/.test(code)) id = code.slice(-1);
   const inGroups = Object.keys(groups).filter((group) => groups[group].includes(id));
-  return [id, ...(prints[id] ?? []), sides[code], ...inGroups].filter((id) =>
-    tiles.some(({ dataset }) => dataset.id === id),
-  );
+  return [id, ...(prints[id] ?? []), sides[code], ...inGroups].filter(exists);
 }
 
 /** Which physical key holds down which images. One image can be held by several keys. */
