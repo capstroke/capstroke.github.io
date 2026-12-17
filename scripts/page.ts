@@ -1,5 +1,12 @@
 // The overview page and the page for wrong links. The demo site will replace them later.
-import { chord, cluster, clusters, type Theme } from "../packages/core/src/index.ts";
+import {
+  chord,
+  cluster,
+  clusters,
+  imageSize,
+  type Drawing,
+  type Theme,
+} from "../packages/core/src/index.ts";
 import { lettering } from "../packages/core/src/lettering.ts";
 import { shortcuts, singles } from "./images.ts";
 
@@ -15,15 +22,20 @@ function word(text: string): string {
 const heading = (text: string) =>
   `<h1><span class="hidden">${text}</span>${text.split(" ").map(word).join("")}</h1>`;
 
-function tile(id: string, title: string, loops: boolean, theme: Theme): string {
+/** Lazy images with their real size, so a long page only loads what is on screen. */
+function tile(id: string, drawing: Drawing, loops: boolean, theme: Theme): string {
+  const { title } = drawing;
+  const { width, height } = imageSize(drawing);
   return (
     `<button class="tile" data-id="${id}" data-title="${title}"${loops ? " data-loops" : ""}>` +
-    `<img src="${theme.id}/${id}.svg" alt="${title}"><code>${id}</code></button>`
+    `<img src="${theme.id}/${id}.svg" alt="${title}" width="${width}" height="${height}" loading="lazy">` +
+    `<code>${id}</code></button>`
   );
 }
 
-const group = (name: string, tiles: string[], note = "") =>
-  `<section><h2>${name}</h2>${note}<div class="tiles">${tiles.join("")}</div></section>`;
+const tiles = (list: string[]) => `<div class="tiles">${list.join("")}</div>`;
+const section = (title: string, content: string) =>
+  `<section><h2>${title}</h2>${content}</section>`;
 
 /** `base` is empty where relative links work, so the page also opens straight from the disk. */
 function layout(title: string, content: string, base = ""): string {
@@ -60,8 +72,8 @@ ${content}
 export function overviewPage(themes: Theme[]): string {
   const [first] = themes;
   if (!first) throw new Error("There are no themes");
-  const single = (id: string) => tile(id, chord([id]).title, true, first);
-  const isMouse = (id: string) => id.endsWith("click");
+  const single = (id: string) => tile(id, chord([id]), true, first);
+  const shortcut = (id: string) => tile(id, chord(id.split("+")), false, first);
   const themeChoices = themes.map(
     ({ id, name }, index) =>
       `<label><input type="radio" name="theme" value="${id}"${index === 0 ? " checked" : ""}><span class="key">${name}</span></label>`,
@@ -83,16 +95,16 @@ ${heading("Keycaps for your README")}
 <fieldset><legend>Press</legend><label><input type="radio" name="press" value="once" checked><span class="key">Once</span></label><label><input type="radio" name="press" value="loop"><span class="key">Again and again</span></label></fieldset>
 </form>
 <p class="hint">Click a key to copy it as Markdown.<span class="keyboard"> Or press one on your keyboard and see what happens.</span></p>
-${group(
-  "Groups",
-  [...clusters.keys()].map((id) => tile(id, cluster(id).title, true, first)),
-)}
-${group("Keys", singles.filter((id) => !isMouse(id)).map(single))}
-${group("Mouse", singles.filter(isMouse).map(single))}
-${group(
+${section("Groups", tiles([...clusters.keys()].map((id) => tile(id, cluster(id), true, first))))}
+${Object.entries(singles)
+  .map(([topic, ids]) => section(topic, tiles(ids.map(single))))
+  .join("\n")}
+${section(
   "Shortcuts",
-  shortcuts.map((id) => tile(id, chord(id.split("+")).title, false, first)),
-  `<p class="note">These always press once.</p>`,
+  `<p class="note">These always press once.</p>` +
+    Object.entries(shortcuts)
+      .map(([topic, ids]) => `<h3>${topic}</h3>${tiles(ids.map(shortcut))}`)
+      .join(""),
 )}
 </div>
 <p class="copied" role="status"></p>

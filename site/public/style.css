@@ -212,6 +212,11 @@ h2 {
   font-size: 1.25rem;
 }
 
+h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
 .tiles {
   display: flex;
   flex-wrap: wrap;

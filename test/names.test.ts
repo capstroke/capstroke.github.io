@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { clusters, keys } from "../packages/core/src/index.ts";
 import { labelRoom } from "../packages/core/src/render.ts";
-import { shortcuts, singles } from "../scripts/images.ts";
+import { names, shortcuts, singles } from "../scripts/images.ts";
 
 // Rules for names. The README explains the ones readers need under "Names". Published links never
 // change, so a name has to be right before it ships.
@@ -85,13 +85,13 @@ function problems(name: string): string[] {
   return found;
 }
 
-const published = [...singles, ...shortcuts, ...clusters.keys()];
+const published = [...names(singles), ...names(shortcuts), ...clusters.keys()];
 
 test("names are lower case letters and digits, joined by +", () => {
   for (const name of published) expect(name).toMatch(/^[a-z0-9]+(\+[a-z0-9]+)*$/);
 });
 
-test.each(shortcuts)("%s follows the rules for shortcuts", (name) => {
+test.each(names(shortcuts))("%s follows the rules for shortcuts", (name) => {
   expect(problems(name)).toEqual([]);
 });
 

@@ -9,24 +9,34 @@ export const loadThemes = (): Theme[] =>
     .sort()
     .map((file) => JSON.parse(readFileSync(new URL(`themes/${file}`, root), "utf8")) as Theme);
 
-// New keys go here and into the table in the README.
-export const singles = [
-  ..."space enter shift leftshift rightshift esc tab click rightclick".split(" "),
-  ..."up down left right".split(" "),
-  ..."abcdefghijklmnopqrstuvwxyz1234",
-];
-export const shortcuts = ["ctrl+shift+p", "cmd+k", "shift+click"];
+/** Names by topic. A topic is a heading on the overview page and a row in the README. */
+export type Topics = Readonly<Record<string, readonly string[]>>;
+
+// New keys go into their topic here and into the same row of the tables in the README.
+export const singles: Topics = {
+  Keys: ["space", "enter", "shift", "leftshift", "rightshift", "esc", "tab"],
+  Arrows: ["up", "down", "left", "right"],
+  Letters: [..."abcdefghijklmnopqrstuvwxyz"],
+  Numbers: [..."1234"],
+  Mouse: ["click", "rightclick"],
+};
+export const shortcuts: Topics = {
+  Other: ["ctrl+shift+p", "cmd+k", "shift+click"],
+};
+
+/** All names of a topic list, in order. */
+export const names = (topics: Topics): string[] => Object.values(topics).flat();
 
 /** Every image as [path, content], for example ["proof/cmd+k.svg", "<svg ...>"]. */
 export function* images(themes = loadThemes()): Generator<[path: string, svg: string]> {
   for (const theme of themes) {
-    for (const id of [...singles, ...shortcuts]) {
+    for (const id of [...names(singles), ...names(shortcuts)]) {
       yield [`${theme.id}/${id}.svg`, render(chord(id.split("+")), theme)];
     }
     for (const id of clusters.keys()) yield [`${theme.id}/${id}.svg`, render(cluster(id), theme)];
 
     // Only single keys and clusters. A table full of looping shortcuts would be hard to read.
-    for (const id of singles) {
+    for (const id of names(singles)) {
       yield [`${theme.id}/loop/${id}.svg`, render(chord([id]), theme, { loop: true })];
     }
     for (const id of clusters.keys()) {

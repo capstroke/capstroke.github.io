@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { chord, cluster, clusters, render } from "../packages/core/src/index.ts";
 import { CYCLE } from "../packages/core/src/render.ts";
-import { images, loadThemes } from "../scripts/images.ts";
+import { images, loadThemes, shortcuts, singles } from "../scripts/images.ts";
 
 const proof = loadThemes().find(({ id }) => id === "proof")!;
 
@@ -25,6 +25,20 @@ test("the README lists exactly the images that exist", () => {
   const listed = [...table.matchAll(/`([^`]+)`/g)].map(([, name]) => `proof/${name}.svg`);
   const existing = [...images([proof])].map(([path]) => path).filter((p) => !p.includes("/loop/"));
   expect(listed.sort()).toEqual(existing.sort());
+});
+
+test("the README has one row per topic, with the same names in the same order", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const tables = readme.slice(readme.indexOf("| Groups"), readme.indexOf("Each one comes"));
+  const rows = [...tables.matchAll(/^\| (\w[^|]*?) +\|(.*)\|$/gm)].map(([, topic, cell = ""]) => [
+    topic,
+    [...cell.matchAll(/`([^`]+)`/g)].map(([, name]) => name),
+  ]);
+  expect(rows).toEqual([
+    ["Groups", [...clusters.keys()]],
+    ...Object.entries(singles),
+    ...Object.entries(shortcuts),
+  ]);
 });
 
 test("every image link in the README works and has the right alt text", () => {

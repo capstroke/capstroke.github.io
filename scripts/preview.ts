@@ -1,5 +1,6 @@
 // Puts every key of every theme on one page, on GitHub's light and dark background.
 // Writes dist/preview.html and prints its size, so that a browser can turn it into a picture.
+// Themes stand side by side, because headless Chrome hangs on a screenshot 24,000 px tall.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -10,10 +11,10 @@ const PADDING = 32;
 const HALF = 800;
 
 const folders = readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-let top = 0;
 let content = "";
+let tallest = 0;
 
-for (const { name } of folders) {
+for (const [column, { name }] of folders.entries()) {
   let x = PADDING;
   let y = PADDING + 40;
   let rowHeight = 0;
@@ -35,22 +36,21 @@ for (const { name } of folders) {
   }
   const height = y + rowHeight + PADDING;
   for (const [index, mode] of ["light", "dark"].entries()) {
-    content +=
-      `<section class="${mode}" style="left:${index * HALF}px;top:${top}px;height:${height}px">` +
-      `<h2>${name}</h2>${keys}</section>`;
+    const left = (column * 2 + index) * HALF;
+    content += `<section class="${mode}" style="left:${left}px"><h2>${name}</h2>${keys}</section>`;
   }
-  top += height;
+  tallest = Math.max(tallest, height);
 }
 
 writeFileSync(
   new URL("preview.html", dist),
   `<!doctype html><meta charset="utf-8"><title>Preview</title><style>
 body { margin: 0; font: 20px sans-serif }
-section { position: absolute; width: ${HALF}px }
+section { position: absolute; top: 0; width: ${HALF}px; height: ${tallest}px }
 h2 { position: absolute; left: ${PADDING}px; margin: 24px 0; font-size: 20px }
 img { position: absolute }
 .light { color-scheme: light; background: #fff; color: #1f2328 }
 .dark { color-scheme: dark; background: #0d1117; color: #f0f6fc }
 </style>${content}\n`,
 );
-console.log(`${HALF * 2},${top}`);
+console.log(`${folders.length * HALF * 2},${tallest}`);
