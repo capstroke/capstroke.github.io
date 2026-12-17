@@ -50,14 +50,15 @@ The controls of a small game, first as plain text and then with capstroke:
 
 ## Keys
 
-|         | Names                                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------------- |
-| Groups  | `wasd` `arrows` `hjkl`                                                                                  |
-| Keys    | `space` `enter` `shift` `leftshift` `rightshift` `esc` `tab`                                            |
-| Arrows  | `up` `down` `left` `right`                                                                              |
-| Letters | `a` `b` `c` `d` `e` `f` `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x` `y` `z` |
-| Numbers | `1` `2` `3` `4`                                                                                         |
-| Mouse   | `click` `rightclick`                                                                                    |
+|           | Names                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| Groups    | `wasd` `arrows` `hjkl`                                                                                  |
+| Keys      | `space` `enter` `esc` `tab`                                                                             |
+| Modifiers | `shift` `leftshift` `rightshift` `ctrl` `cmd` `alt` `opt` `win` `super` `fn` `leftctrl` `rightctrl`     |
+| Arrows    | `up` `down` `left` `right`                                                                              |
+| Letters   | `a` `b` `c` `d` `e` `f` `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x` `y` `z` |
+| Numbers   | `1` `2` `3` `4`                                                                                         |
+| Mouse     | `click` `rightclick`                                                                                    |
 
 <details>
 <summary>All shortcuts</summary>
