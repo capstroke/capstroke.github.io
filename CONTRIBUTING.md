@@ -34,7 +34,9 @@ background. Please don't name a theme after a company or a keycap set you can bu
 ## Add a key
 
 1. Add it to `keys` in `packages/core/src/vocabulary.ts`. Choose its name by the rules under
-   [Names](README.md#names) in the README. `pnpm check` tells you when the label needs a wider key.
+   [Names](README.md#names) in the README. Make the key as wide as the smallest quarter unit that
+   leaves 4 px after its label, and give keys of one family the same width (all F keys, for
+   example). `pnpm check` tells you when a label needs a wider key.
 2. If a letter doesn't exist yet, draw it in `packages/core/src/lettering.ts`. Each one is a single
    line, and the comment at the top explains the size.
 3. Add the name to `singles` in `scripts/images.ts` and to the table in the README.

@@ -38,8 +38,8 @@ const n = (value: number) => String(Math.round(value * 100) / 100).replace(/^(-?
 const at = (x: number, y: number) => (x || y ? ` transform="translate(${n(x)} ${n(y)})"` : "");
 export const capWidth = (key: Key) => Math.round(key.width * PITCH) - GAP;
 
-/** Words sit on the left like on many real keycaps, single characters in the middle. */
 const WORD_SCALE = 0.69;
+/** Words sit on the left like on many real keycaps, single characters in the middle. */
 const WORD_START = FACE.side + 3.5;
 
 /** Space between the end of a word and the right inner wall of its cap (px). */
