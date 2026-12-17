@@ -56,6 +56,7 @@ The controls of a small game, first as plain text and then with capstroke:
 | Keys      | `space` `enter` `esc` `tab`                                                                                     |
 | Modifiers | `shift` `leftshift` `rightshift` `ctrl` `cmd` `alt` `opt` `win` `super` `fn` `leftctrl` `rightctrl`             |
 | Arrows    | `up` `down` `left` `right`                                                                                      |
+| Editing   | `backspace` `delete` `insert` `home` `end` `pageup` `pagedown` `capslock` `return`                              |
 | Letters   | `a` `b` `c` `d` `e` `f` `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x` `y` `z`         |
 | Numbers   | `1` `2` `3` `4` `5` `6` `7` `8` `9` `0`                                                                         |
 | Mouse     | `click` `rightclick` `middleclick` `scroll` `scrollup` `scrolldown` `mousemove` `drag` `rightdrag` `middledrag` |
