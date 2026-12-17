@@ -36,6 +36,10 @@ for (const tile of tiles) {
 // The browser keeps its own shortcuts. The page only shows which key was pressed.
 const names = {
   " ": "space",
+  Control: "ctrl",
+  Meta: "cmd",
+  // Firefox before version 118.
+  OS: "cmd",
   Escape: "esc",
   ArrowUp: "up",
   ArrowDown: "down",
@@ -47,13 +51,21 @@ const groups = {
   arrows: ["up", "down", "left", "right"],
   hjkl: ["h", "j", "k", "l"],
 };
+/** One physical key with a different print on Mac, Windows and Linux keyboards. */
+const prints = { alt: ["opt"], cmd: ["win", "super"] };
 /** Keys that exist twice and also have an image for each side. */
-const sides = { ShiftLeft: "leftshift", ShiftRight: "rightshift" };
+const sides = {
+  ShiftLeft: "leftshift",
+  ShiftRight: "rightshift",
+  ControlLeft: "leftctrl",
+  ControlRight: "rightctrl",
+};
+const pairs = { Shift: ["ShiftLeft", "ShiftRight"], Control: ["ControlLeft", "ControlRight"] };
 
 function find(key, code) {
   const id = names[key] ?? key.toLowerCase();
   const inGroups = Object.keys(groups).filter((group) => groups[group].includes(id));
-  return [id, sides[code], ...inGroups].filter((id) =>
+  return [id, ...(prints[id] ?? []), sides[code], ...inGroups].filter((id) =>
     tiles.some(({ dataset }) => dataset.id === id),
   );
 }
@@ -67,16 +79,26 @@ function show() {
 }
 
 addEventListener("keydown", ({ key, code }) => {
+  // Windows sends a Control keydown before AltGr, but nobody pressed Ctrl.
+  if (key === "AltGraph") held.delete("ControlLeft");
   const ids = find(key, code);
   if (ids.length) held.set(code, ids);
   show();
 });
-addEventListener("keyup", ({ key, code, shiftKey }) => {
-  // macOS doesn't report the release of other keys while Cmd is down.
-  if (key === "Meta") held.clear();
-  else held.delete(code);
-  // Windows only reports the last Shift that is released.
-  if (key === "Shift" && !shiftKey) for (const side in sides) held.delete(side);
+addEventListener("keyup", (event) => {
+  const { key, code } = event;
+  // macOS doesn't report the release of other keys while Cmd is down. It does for modifiers.
+  if (key === "Meta" || key === "OS") {
+    for (const down of held.keys()) {
+      if (!/^(Shift|Control|Alt)/.test(down)) held.delete(down);
+    }
+  } else {
+    held.delete(code);
+  }
+  // Windows only reports the last Shift that is released. Once the modifier is up, both sides are.
+  if (key in pairs && !event.getModifierState(key)) {
+    for (const side of pairs[key]) held.delete(side);
+  }
   show();
 });
 addEventListener("blur", () => {
