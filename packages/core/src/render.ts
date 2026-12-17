@@ -1,7 +1,7 @@
 import { icons } from "./icons.ts";
 import { CAP_HEIGHT, lettering } from "./lettering.ts";
 import { darken, lighten, type Palette, type Role, type Theme } from "./theme.ts";
-import type { Key, MouseButton } from "./vocabulary.ts";
+import type { Key, MouseAction } from "./vocabulary.ts";
 
 /** A key with its position in the image (px) and when it is pressed and released (ms). */
 export interface PlacedKey {
@@ -88,17 +88,56 @@ function lowerEdge(w: number): string {
   );
 }
 
-function mouse(button: MouseButton, pressClass: string): string {
-  const mirror = button === "right" ? ` transform="matrix(-1 0 0 1 22 0)"` : "";
+const HALF = "M11 1.5H10.5A6.5 6.5 0 0 0 4 8V9.5H11Z";
+const WHEEL = `x="8.5" y="2.75" width="5" height="7.5" rx="2.5"`;
+/** Marks on the page next to the mouse. They keep a movement clear in a still picture. */
+const MARKS = {
+  up: "M24.25 8L27.5 4.75L30.75 8",
+  down: "M24.25 14L27.5 17.25L30.75 14",
+  // Far enough out that the mouse doesn't touch them at the end of its movement.
+  left: "M4.5 7.75L1.25 11L4.5 14.25",
+  right: "M29.5 7.75L32.75 11L29.5 14.25",
+};
+
+/** `timing` is the class that gives the shapes the press and release times of their key. */
+function mouse({ button, motion }: MouseAction, timing: string): string {
+  const scrolls = motion === "scroll" || motion === "up" || motion === "down";
   // The darker copy below shows through while the button is pressed.
-  const half = "M11 1.5H10.5A6.5 6.5 0 0 0 4 8V9.5H11Z";
-  return (
+  const pressable = (tag: string, shape: string) =>
+    `<${tag} class="n" ${shape}/><${tag} class="f q ${timing}" ${shape}/>`;
+  const mirror = button === "right" ? ` transform="matrix(-1 0 0 1 22 0)"` : "";
+  const half =
+    button === "left" || button === "right"
+      ? `<g class="a"${mirror}>${pressable("path", `d="${HALF}"`)}</g>`
+      : "";
+  let shapes =
     `<g class="b"><rect class="n" x="2" width="18" height="22" rx="8"/>` +
-    `<rect class="f" x="4" y="1.5" width="14" height="17" rx="6.5"/></g>` +
-    `<g class="a"${mirror}><path class="n" d="${half}"/><path class="f ${pressClass}" d="${half}"/></g>` +
+    `<rect class="f" x="4" y="1.5" width="14" height="17" rx="6.5"/></g>${half}` +
     `<path class="e" d="M11 1.5V9.5M4 9.5H18"/>` +
-    `<rect class="e" x="2.38" y=".38" width="17.25" height="21.25" rx="7.6"/>`
-  );
+    `<rect class="e" x="2.38" y=".38" width="17.25" height="21.25" rx="7.6"/>`;
+  if (button === "middle" || scrolls) {
+    // A turning wheel doesn't darken. Its notch shows the turn.
+    const wheel = scrolls
+      ? `<rect class="f" ${WHEEL}/><path class="i w ${timing}" d="M9.9 6.5H12.1"/>`
+      : pressable("rect", WHEEL);
+    shapes += `<g class="a">${wheel}</g><rect class="e" ${WHEEL}/>`;
+  }
+  const mark = (path: string, moves = "") => `<path class="e o${moves}" d="${path}"/>`;
+  if (motion === "move") {
+    // A CSS transform would replace the attribute, so the shift and the movement need a group each.
+    return (
+      `<g transform="translate(6 0)"><g class="x ${timing}">${shapes}</g></g>` +
+      mark(MARKS.left) +
+      mark(MARKS.right)
+    );
+  }
+  if (motion === "scroll") {
+    return shapes + mark(MARKS.up, ` w ${timing}`) + mark(MARKS.down, ` w ${timing}`);
+  }
+  if (motion) {
+    return `${shapes}<g transform="translate(22.5 6)">${mark(icons[motion], ` w ${timing}`)}</g>`;
+  }
+  return shapes;
 }
 
 const roleClass: Record<Role, string> = { base: "b", modifier: "m", accent: "a" };
@@ -115,15 +154,55 @@ function colorRules(palette: Palette, roles: ReadonlySet<Role>): string {
   return `${rules.join("")}.e{stroke:${palette.edge}}`;
 }
 
+type Motion = NonNullable<MouseAction["motion"]>;
+
+/** Where a scrolled wheel or a moved mouse is while its button is held: [share of the hold, px]. */
+const TRAVELS: Record<Motion, readonly (readonly [number, number])[]> = {
+  move: [
+    [0.3, -1.75],
+    [0.75, 1.75],
+  ],
+  scroll: [
+    [0.3, -2],
+    [0.75, 2],
+  ],
+  up: [[0.4, -2]],
+  down: [[0.4, 2]],
+};
+
+/** The key whose mouse picture moves, if there is one. */
+function moving(keys: readonly PlacedKey[]): { motion: Motion; hold: number } | undefined {
+  for (const { key, down, up } of keys) {
+    if ("mouse" in key.legend && key.legend.mouse.motion) {
+      return { motion: key.legend.mouse.motion, hold: up - down };
+    }
+  }
+  return undefined;
+}
+
+/** The class and the keyframes of a movement. `share` is the part of the animation it fills. */
+function travel(motion: Motion, share: number): { name: string; keyframes: string } {
+  const [name, axis] = motion === "move" ? ["x", "X"] : ["w", "Y"];
+  const steps = TRAVELS[motion]
+    .map(([at, px]) => `${n(at * share * 100)}%{transform:translate${axis}(${px}px)}`)
+    .join("");
+  const rest = share < 1 ? `0%,${n(share * 100)}%,to` : "0%,to";
+  return { name, keyframes: `@keyframes ${name}{${rest}{transform:none}${steps}}` };
+}
+
 /** Every key is pressed once and then stays still. */
 function motion(keys: readonly PlacedKey[], hasMouse: boolean): string {
+  const move = moving(keys);
+  const path = move && travel(move.motion, 1);
   return (
     `.p,.q{animation:d 90ms ${PRESS} both,u 150ms ease-out forwards}` +
     (hasMouse ? `.q{animation-name:r,v}` : "") +
+    (move && path ? `.${path.name}{animation:${path.name} ${move.hold}ms ease-in-out}` : "") +
     keys.map(({ down, up }, i) => `.p${i}{animation-delay:${down}ms,${up}ms}`).join("") +
     `@keyframes d{to{transform:translateY(${TRAVEL}px)}}` +
     `@keyframes u{from{transform:translateY(${TRAVEL}px)}to{transform:none}}` +
-    (hasMouse ? `@keyframes r{to{opacity:.2}}@keyframes v{from{opacity:.2}to{opacity:1}}` : "")
+    (hasMouse ? `@keyframes r{to{opacity:.2}}@keyframes v{from{opacity:.2}to{opacity:1}}` : "") +
+    (path?.keyframes ?? "")
   );
 }
 
@@ -140,12 +219,16 @@ function loopingMotion(keys: readonly PlacedKey[], hasMouse: boolean): string {
     `@keyframes ${name}{0%{${rest};animation-timing-function:${PRESS}}` +
     `${percent(90)},${percent(hold)}{${pressed};animation-timing-function:ease-out}` +
     `${percent(hold + 150)},to{${rest}}}`;
+  const move = moving(keys);
+  const path = move && travel(move.motion, move.hold / CYCLE);
   return (
     `.p,.q{animation:d ${CYCLE}ms infinite}` +
     (hasMouse ? `.q{animation-name:r}` : "") +
+    (path ? `.${path.name}{animation:${path.name} ${CYCLE}ms ease-in-out infinite}` : "") +
     keys.map(({ down }, i) => `.p${i}{animation-delay:${down}ms}`).join("") +
     cycle("d", "transform:none", `transform:translateY(${TRAVEL}px)`) +
-    (hasMouse ? cycle("r", "opacity:1", "opacity:.2") : "")
+    (hasMouse ? cycle("r", "opacity:1", "opacity:.2") : "") +
+    (path?.keyframes ?? "")
   );
 }
 
@@ -174,6 +257,9 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +
     `.i{fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.l{stroke-width:1.6}` +
+    (moving(drawing.keys)
+      ? `.o{stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}`
+      : "") +
     colorRules(theme.colors, roles) +
     (theme.dark ? `@media (prefers-color-scheme:dark){${colorRules(theme.dark, roles)}}` : "") +
     `@media (prefers-reduced-motion:no-preference){${options.loop ? loopingMotion(drawing.keys, hasMouse) : motion(drawing.keys, hasMouse)}}`;
@@ -188,7 +274,7 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const shapes = drawing.keys
     .map(({ key, x, y }, index) => {
       if ("mouse" in key.legend) {
-        return `<g${at(x, y)}>${mouse(key.legend.mouse, `q p${index}`)}</g>`;
+        return `<g${at(x, y)}>${mouse(key.legend.mouse, `p${index}`)}</g>`;
       }
       const w = capWidth(key);
       return (
