@@ -93,15 +93,22 @@ function show() {
   for (const tile of tiles) tile.classList.toggle("pressed", ids.includes(tile.dataset.id));
 }
 
-addEventListener("keydown", ({ key, code }) => {
+let capsLock;
+addEventListener("keydown", ({ key, code, repeat }) => {
+  // Windows repeats Caps Lock while it is held, which would light the tile again and again.
+  if (key === "CapsLock" && repeat) return;
   // Windows sends a Control keydown before AltGr, but nobody pressed Ctrl.
   if (key === "AltGraph") held.delete("ControlLeft");
   const ids = find(key, code);
   if (ids.length) held.set(code, ids);
-  // macOS sends no keyup when Caps Lock turns on, and Firefox never does.
+  // macOS sends no keyup when Caps Lock turns on, and Firefox on macOS never does.
   if (key === "CapsLock") {
-    setTimeout(() => {
-      held.delete(code);
+    clearTimeout(capsLock);
+    capsLock = setTimeout(() => {
+      // Only Caps Lock: Linux can put it on a Shift key, which stays down.
+      const rest = (held.get(code) ?? []).filter((id) => id !== "capslock");
+      if (rest.length) held.set(code, rest);
+      else held.delete(code);
       show();
     }, 300);
   }
