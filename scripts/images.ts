@@ -30,6 +30,17 @@ export const singles: Topics = {
     "rightctrl",
   ],
   Arrows: ["up", "down", "left", "right"],
+  Editing: [
+    "backspace",
+    "delete",
+    "insert",
+    "home",
+    "end",
+    "pageup",
+    "pagedown",
+    "capslock",
+    "return",
+  ],
   Letters: [..."abcdefghijklmnopqrstuvwxyz"],
   Numbers: [..."1234567890"],
   Mouse: [

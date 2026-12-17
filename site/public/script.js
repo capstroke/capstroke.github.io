@@ -52,7 +52,7 @@ const groups = {
   hjkl: ["h", "j", "k", "l"],
 };
 /** One physical key with a different print on Mac, Windows and Linux keyboards. */
-const prints = { alt: ["opt"], cmd: ["win", "super"] };
+const prints = { alt: ["opt"], cmd: ["win", "super"], enter: ["return"] };
 /** Keys that exist twice and also have an image for each side. */
 const sides = {
   ShiftLeft: "leftshift",
@@ -85,6 +85,13 @@ addEventListener("keydown", ({ key, code }) => {
   if (key === "AltGraph") held.delete("ControlLeft");
   const ids = find(key, code);
   if (ids.length) held.set(code, ids);
+  // macOS sends no keyup when Caps Lock turns on, and Firefox never does.
+  if (key === "CapsLock") {
+    setTimeout(() => {
+      held.delete(code);
+      show();
+    }, 300);
+  }
   show();
 });
 addEventListener("keyup", (event) => {

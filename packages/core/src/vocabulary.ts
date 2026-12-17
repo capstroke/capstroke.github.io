@@ -81,6 +81,17 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     text("tab", "Tab", 1.5, "modifier"),
     text("space", "Space", 3, "base"),
     text("enter", "Enter", 2, "accent"),
+    text("backspace", "Backspace", 2.75, "modifier"),
+    // The key that deletes forward. The Mac key labelled delete is Backspace.
+    text("delete", "Delete", 2, "modifier"),
+    text("insert", "Insert", 2, "modifier"),
+    text("home", "Home", 1.75, "modifier"),
+    text("end", "End", 1.5, "modifier"),
+    text("pageup", "Page Up", 2.25, "modifier"),
+    text("pagedown", "Page Down", 2.75, "modifier"),
+    text("capslock", "Caps Lock", 2.75, "modifier"),
+    // What Mac keyboards print on Enter.
+    text("return", "Return", 2, "accent"),
     mouse("click", "Left click", { button: "left" }),
     mouse("rightclick", "Right click", { button: "right" }),
     mouse("middleclick", "Middle click", { button: "middle" }),
