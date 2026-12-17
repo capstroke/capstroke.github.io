@@ -3,8 +3,8 @@ import { clusters, keys } from "../packages/core/src/index.ts";
 import { labelRoom } from "../packages/core/src/render.ts";
 import { names, shortcuts, singles } from "../scripts/images.ts";
 
-// The rules from the "Names" section of the README. Published links never change, so a name has
-// to be right before it ships.
+// Rules for names. The README explains the ones readers need under "Names". Published links never
+// change, so a name has to be right before it ships.
 
 const MODIFIERS = ["win", "super", "ctrl", "alt", "opt", "shift", "cmd"];
 const WINDOWS_AND_LINUX = ["win", "super", "alt"];
@@ -68,9 +68,11 @@ function problems(name: string): string[] {
   if (order.some((position, i) => i > 0 && position <= (order[i - 1] ?? -1))) {
     found.push(`modifiers must come once each, in the order ${MODIFIERS.join(" ")}`);
   }
-  if (held.length > 3) found.push("has more than three modifiers");
-  if (MOVING_MOUSE.includes(last) && held.length > 2) {
-    found.push("has more than two modifiers with a moving mouse picture");
+  // Every held key counts, Space too, because each one makes the image larger.
+  const holding = parts.length - 1;
+  if (holding > 3) found.push("holds more than three keys");
+  if (MOVING_MOUSE.includes(last) && holding > 2) {
+    found.push("holds more than two keys with a moving mouse picture");
   }
   if (parts.includes("shift") && parts.some((part) => SYMBOLS.includes(part))) {
     found.push("has shift with a symbol key, use the name of the shifted character");
@@ -93,7 +95,7 @@ test.each(names(shortcuts))("%s follows the rules for shortcuts", (name) => {
   expect(problems(name)).toEqual([]);
 });
 
-test.each(["shift+cmd+z", "space+click", "shift+1", "ctrl+shift+click"])(
+test.each(["shift+cmd+z", "space+click", "shift+1", "ctrl+shift+click", "ctrl+shift+cmd+p"])(
   "%s would be allowed",
   (name) => {
     expect(problems(name)).toEqual([]);
@@ -109,8 +111,10 @@ describe("each rule catches a wrong name", () => {
     ["ctrl+shift", "ends with the modifier shift"],
     ["tab+a", "tab is held but isn't a modifier"],
     ["space+a", "space is held but isn't a modifier"],
-    ["win+ctrl+alt+shift+p", "more than three modifiers"],
-    ["ctrl+alt+shift+scroll", "more than two modifiers with a moving mouse picture"],
+    ["win+ctrl+alt+shift+p", "holds more than three keys"],
+    ["ctrl+alt+shift+space+click", "holds more than three keys"],
+    ["ctrl+alt+shift+scroll", "holds more than two keys with a moving mouse picture"],
+    ["ctrl+alt+space+drag", "holds more than two keys with a moving mouse picture"],
     ["shift+comma", "shift with a symbol key"],
     ["win+super+l", "win and super"],
     ["alt+cmd+i", "mixes the Windows and Linux keys with the Mac keys"],
