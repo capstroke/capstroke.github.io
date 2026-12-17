@@ -57,6 +57,13 @@ export const singles: Topics = {
     "equals",
     "backtick",
     "plus",
+    "question",
+    "exclamation",
+    "colon",
+    "tilde",
+    "less",
+    "greater",
+    "asterisk",
   ],
   Mouse: [
     "click",
