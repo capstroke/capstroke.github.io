@@ -9,10 +9,10 @@ const roles = ["base", "modifier", "accent"] as const;
 
 // Themes are folders next to the pages of the site, and published links never change.
 // These names are kept free for pages and for features that are planned.
-const reserved =
-  "xbox playstation switch custom loop about api assets blog builder docs gallery keys themes".split(
-    " ",
-  );
+const reserved = (
+  "xbox playstation switch custom loop about api assets blog builder docs gallery keys themes " +
+  "controller gamepad pad touch mouse nintendo steam steamdeck"
+).split(" ");
 
 const themes = loadThemes();
 
