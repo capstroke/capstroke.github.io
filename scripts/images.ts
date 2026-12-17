@@ -35,6 +35,7 @@ export const singles: Topics = {
   Mouse: ["click", "rightclick"],
 };
 export const shortcuts: Topics = {
+  "Ctrl and a letter": [..."abcdefghijklm"].map((letter) => `ctrl+${letter}`),
   Other: ["ctrl+shift+p", "cmd+k", "shift+click"],
 };
 
