@@ -10,6 +10,19 @@ const glyph = (width: number, path: string): Glyph => ({ width, path });
 
 const glyphs: Readonly<Record<string, Glyph>> = {
   " ": glyph(1, ""),
+  "-": glyph(5, "M0-4.6H5"),
+  "=": glyph(5.6, "M0-6.4H5.6M0-3H5.6"),
+  "+": glyph(6.4, "M0-4.7H6.4M3.2-7.9V-1.5"),
+  ".": glyph(0.9, "M0-.9H.9V0H0Z"),
+  ",": glyph(1.6, "M1.4-1.4L.2 1.5"),
+  ";": glyph(1.6, "M.6-6.4H1.5V-5.5H.6ZM1.4-1.4L.2 1.5"),
+  // Half a unit right of its box, so on a 1x screen the line covers one pixel column and not two.
+  "'": glyph(0, "M.5-10V-6.8"),
+  "`": glyph(2.2, "M0-10L2.2-7.4"),
+  "/": glyph(4.6, "M0 .6L4.6-10.6"),
+  "\\": glyph(4.6, "M0-10.6L4.6 .6"),
+  "[": glyph(2.8, "M2.8-11H0V1.2H2.8"),
+  "]": glyph(2.8, "M0-11H2.8V1.2H0"),
   "1": glyph(2.8, "M0-7.8L2.8-10V0"),
   "2": glyph(6, "M.2-7.3C.4-9 1.5-10 3-10C4.7-10 5.8-9 5.8-7.4C5.8-4.8 2-3.2 0 0H6"),
   "3": glyph(

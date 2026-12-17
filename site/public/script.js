@@ -45,6 +45,19 @@ const names = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
+  ",": "comma",
+  ".": "period",
+  "/": "slash",
+  ";": "semicolon",
+  "'": "apostrophe",
+  "[": "leftbracket",
+  "]": "rightbracket",
+  "\\": "backslash",
+  "-": "minus",
+  "=": "equals",
+  // By key and never by code: macOS swaps the codes of the keys left of 1 and left of Z on ISO keyboards.
+  "`": "backtick",
+  "+": "plus",
 };
 const groups = {
   wasd: ["w", "a", "s", "d"],
