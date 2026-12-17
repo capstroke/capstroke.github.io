@@ -64,6 +64,31 @@ Each one comes in two themes, `proof` and `greenhouse`. You can see them all on
 [capstroke.github.io](https://capstroke.github.io). More keys are planned.
 [Tell me which one you need.](https://github.com/capstroke/capstroke.github.io/issues/new?template=missing-key.yml)
 
+## Names
+
+Names are lower case. Words are joined without a space, as in `leftshift`.
+
+Keys that are held together are joined with `+`, and the key or mouse button that is pressed last
+comes last: `ctrl+shift+p`, `shift+click`. Modifiers always come in this order, the one Microsoft and
+Apple use in their style guides:
+
+`win` `super` `ctrl` `alt` `opt` `shift` `cmd`
+
+So a shortcut written as Cmd+Shift+Z is called `shift+cmd+z`.
+
+Characters that need Shift on a US keyboard have their own names, for example `question` for `?`. A
+name never has `shift` together with a symbol key.
+
+`delete` is the key that deletes forward. The key labelled delete on a Mac is `backspace`.
+
+For a range, put two images next to each other:
+
+![1](https://capstroke.github.io/proof/1.svg) to ![4](https://capstroke.github.io/proof/4.svg)
+
+```md
+![1](https://capstroke.github.io/proof/1.svg) to ![4](https://capstroke.github.io/proof/4.svg)
+```
+
 ## Movement
 
 The keys press once when the page loads. Everything except the shortcuts also has a version that

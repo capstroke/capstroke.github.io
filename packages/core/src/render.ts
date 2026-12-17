@@ -38,6 +38,16 @@ const n = (value: number) => String(Math.round(value * 100) / 100).replace(/^(-?
 const at = (x: number, y: number) => (x || y ? ` transform="translate(${n(x)} ${n(y)})"` : "");
 export const capWidth = (key: Key) => Math.round(key.width * PITCH) - GAP;
 
+const WORD_SCALE = 0.69;
+/** Words sit on the left like on many real keycaps, single characters in the middle. */
+const WORD_START = FACE.side + 3.5;
+
+/** Space between the end of a word and the right inner wall of its cap (px). */
+export function labelRoom(key: Key): number {
+  if (!("text" in key.legend)) throw new Error(`${key.id} has no text`);
+  return capWidth(key) - FACE.side - WORD_START - lettering(key.legend.text).width * WORD_SCALE;
+}
+
 const escapeXml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.codePointAt(0)};`);
 
@@ -48,10 +58,9 @@ function legend(key: Key, width: number): string {
   }
   if ("mouse" in key.legend) throw new Error("A mouse has no legend");
   const single = key.legend.text.length === 1;
-  const scale = single ? 0.78 : 0.69;
+  const scale = single ? 0.78 : WORD_SCALE;
   const { path, width: labelWidth } = lettering(key.legend.text);
-  // Words sit on the left like on many real keycaps, single characters in the middle.
-  const x = single ? (width - labelWidth * scale) / 2 : FACE.side + 3.5;
+  const x = single ? (width - labelWidth * scale) / 2 : WORD_START;
   const baseline = middle + (CAP_HEIGHT * scale) / 2;
   return `<path class="i l" transform="translate(${n(x)} ${n(baseline)})scale(${n(scale)})" d="${path}"/>`;
 }
