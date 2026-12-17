@@ -29,6 +29,10 @@ const text = (id: string, label: string, width: number, role: Role): Key => ({
 
 const letters = [..."abcdefghijklmnopqrstuvwxyz"].map((c) => text(c, c.toUpperCase(), 1, "base"));
 const numbers = [..."1234567890"].map((c) => text(c, c, 1, "base"));
+// One width for the whole row, so they line up like on a keyboard.
+const functionKeys = Array.from({ length: 12 }, (_, i) =>
+  text(`f${i + 1}`, `F${i + 1}`, 1.25, "modifier"),
+);
 
 /** A picture with a movement needs room for the marks next to the mouse. */
 const mouse = (id: string, name: string, action: MouseAction): Key => ({
@@ -76,6 +80,7 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     text("rightctrl", "Right Ctrl", 2.5, "modifier"),
     ...letters,
     ...numbers,
+    ...functionKeys,
     ...arrows,
     text("esc", "Esc", 1.25, "modifier"),
     text("tab", "Tab", 1.5, "modifier"),

@@ -43,6 +43,7 @@ export const singles: Topics = {
   ],
   Letters: [..."abcdefghijklmnopqrstuvwxyz"],
   Numbers: [..."1234567890"],
+  "Function keys": Array.from({ length: 12 }, (_, i) => `f${i + 1}`),
   Mouse: [
     "click",
     "rightclick",
