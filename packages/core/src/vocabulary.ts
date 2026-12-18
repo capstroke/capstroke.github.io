@@ -34,6 +34,37 @@ const functionKeys = Array.from({ length: 12 }, (_, i) =>
   text(`f${i + 1}`, `F${i + 1}`, 1.25, "modifier"),
 );
 
+// The title is a word, because screen readers skip most signs and "[" breaks a Markdown image.
+const sign = (id: string, label: string, name: string): Key => ({
+  id,
+  name,
+  role: "base",
+  width: 1,
+  legend: { text: label },
+});
+const signs = [
+  sign("comma", ",", "Comma"),
+  sign("period", ".", "Period"),
+  sign("slash", "/", "Slash"),
+  sign("semicolon", ";", "Semicolon"),
+  sign("apostrophe", "'", "Apostrophe"),
+  sign("leftbracket", "[", "Left bracket"),
+  sign("rightbracket", "]", "Right bracket"),
+  sign("backslash", "\\", "Backslash"),
+  sign("minus", "-", "Minus"),
+  sign("equals", "=", "Equals"),
+  sign("backtick", "`", "Backtick"),
+  sign("plus", "+", "Plus"),
+  // Own pictures and not Shift with another key, because they sit on different keys per layout.
+  sign("question", "?", "Question mark"),
+  sign("exclamation", "!", "Exclamation mark"),
+  sign("colon", ":", "Colon"),
+  sign("tilde", "~", "Tilde"),
+  sign("less", "<", "Less than"),
+  sign("greater", ">", "Greater than"),
+  sign("asterisk", "*", "Asterisk"),
+];
+
 /** A picture with a movement needs room for the marks next to the mouse. */
 const mouse = (id: string, name: string, action: MouseAction): Key => ({
   id,
@@ -81,6 +112,7 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     ...letters,
     ...numbers,
     ...functionKeys,
+    ...signs,
     ...arrows,
     text("esc", "Esc", 1.25, "modifier"),
     text("tab", "Tab", 1.5, "modifier"),
