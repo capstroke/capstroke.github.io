@@ -7,6 +7,8 @@ export type MouseButton = "left" | "right" | "middle";
 export interface MouseAction {
   button?: MouseButton;
   motion?: "move" | "scroll" | "up" | "down";
+  /** A double click presses the button twice. */
+  count?: 2;
 }
 
 export interface Key {
@@ -65,12 +67,12 @@ const signs = [
   sign("asterisk", "*", "Asterisk"),
 ];
 
-/** A picture with a movement needs room for the marks next to the mouse. */
+/** A picture with a movement or a double press needs room for the marks next to the mouse. */
 const mouse = (id: string, name: string, action: MouseAction): Key => ({
   id,
   name,
   role: "accent",
-  width: action.motion ? 1.5 : 1,
+  width: action.motion || action.count ? 1.5 : 1,
   legend: { mouse: action },
 });
 
@@ -132,6 +134,7 @@ export const keys: ReadonlyMap<string, Key> = new Map(
     mouse("click", "Left click", { button: "left" }),
     mouse("rightclick", "Right click", { button: "right" }),
     mouse("middleclick", "Middle click", { button: "middle" }),
+    mouse("doubleclick", "Double click", { button: "left", count: 2 }),
     mouse("scroll", "Scroll", { motion: "scroll" }),
     mouse("scrollup", "Scroll up", { motion: "up" }),
     mouse("scrolldown", "Scroll down", { motion: "down" }),

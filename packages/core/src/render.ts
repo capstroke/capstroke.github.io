@@ -100,14 +100,16 @@ const MARKS = {
   // Far enough out that the mouse doesn't touch them at the end of its movement.
   left: "M4.5 7.75L1.25 11L4.5 14.25",
   right: "M29.5 7.75L32.75 11L29.5 14.25",
+  // Two ripples beside the left button, for a mouse moved 12px to the right.
+  twice: "M13.56 9.53A7.6 7.6 0 0 1 12.86 2.9M10.29 10.66A11 11 0 0 1 9.43 2.47",
 };
 
 /** `timing` is the class that gives the shapes the press and release times of their key. */
-function mouse({ button, motion }: MouseAction, timing: string): string {
+function mouse({ button, motion, count }: MouseAction, timing: string): string {
   const scrolls = motion === "scroll" || motion === "up" || motion === "down";
   // The darker copy below shows through while the button is pressed.
   const pressable = (tag: string, shape: string) =>
-    `<${tag} class="n" ${shape}/><${tag} class="f q ${timing}" ${shape}/>`;
+    `<${tag} class="n" ${shape}/><${tag} class="f ${count === 2 ? "y" : "q"} ${timing}" ${shape}/>`;
   const mirror = button === "right" ? ` transform="matrix(-1 0 0 1 22 0)"` : "";
   const half =
     button === "left" || button === "right"
@@ -126,6 +128,7 @@ function mouse({ button, motion }: MouseAction, timing: string): string {
     shapes += `<g class="a">${wheel}</g><rect class="e" ${WHEEL}/>`;
   }
   const mark = (path: string, moves = "") => `<path class="e o${moves}" d="${path}"/>`;
+  if (count === 2) return `<g transform="translate(12 0)">${shapes}</g>${mark(MARKS.twice)}`;
   if (motion === "move") {
     // A CSS transform would replace the attribute, so the shift and the movement need a group each.
     return (
@@ -193,18 +196,37 @@ function travel(motion: Motion, share: number): { name: string; keyframes: strin
   return { name, keyframes: `@keyframes ${name}{${rest}{transform:none}${steps}}` };
 }
 
-/** Every key is pressed once and then stays still. */
+const twice = (keys: readonly PlacedKey[]) =>
+  keys.some(({ key }) => "mouse" in key.legend && key.legend.mouse.count === 2);
+
+/** How long a double click takes from the first press to the second release (ms). */
+const DOUBLE = 450;
+
+/** Down, up after 90ms, down again 120ms later and up. `duration` is the whole animation. */
+function doublePress(duration: number): string {
+  const percent = (ms: number) => `${n((ms / duration) * 100)}%`;
+  const end = duration === DOUBLE ? "to" : `${percent(DOUBLE)},to`;
+  return (
+    `@keyframes y{0%,${percent(210)}{opacity:1;animation-timing-function:${PRESS}}` +
+    `${percent(90)},${percent(300)}{opacity:.2;animation-timing-function:ease-out}${end}{opacity:1}}`
+  );
+}
+
+/** Every key is pressed once and then stays still. A double click is pressed twice. */
 function motion(keys: readonly PlacedKey[], hasMouse: boolean): string {
   const move = moving(keys);
   const path = move && travel(move.motion, 1);
+  const double = twice(keys);
   return (
     `.p,.q{animation:d 90ms ${PRESS} both,u 150ms ease-out forwards}` +
     (hasMouse ? `.q{animation-name:r,v}` : "") +
+    (double ? `.y{animation:y ${DOUBLE}ms both}` : "") +
     (move && path ? `.${path.name}{animation:${path.name} ${move.hold}ms ease-in-out}` : "") +
     keys.map(({ down, up }, i) => `.p${i}{animation-delay:${down}ms,${up}ms}`).join("") +
     `@keyframes d{to{transform:translateY(${TRAVEL}px)}}` +
     `@keyframes u{from{transform:translateY(${TRAVEL}px)}to{transform:none}}` +
     (hasMouse ? `@keyframes r{to{opacity:.2}}@keyframes v{from{opacity:.2}to{opacity:1}}` : "") +
+    (double ? doublePress(DOUBLE) : "") +
     (path?.keyframes ?? "")
   );
 }
@@ -224,13 +246,16 @@ function loopingMotion(keys: readonly PlacedKey[], hasMouse: boolean): string {
     `${percent(hold + 150)},to{${rest}}}`;
   const move = moving(keys);
   const path = move && travel(move.motion, move.hold / CYCLE);
+  const double = twice(keys);
   return (
     `.p,.q{animation:d ${CYCLE}ms infinite}` +
     (hasMouse ? `.q{animation-name:r}` : "") +
+    (double ? `.y{animation:y ${CYCLE}ms infinite}` : "") +
     (path ? `.${path.name}{animation:${path.name} ${CYCLE}ms ease-in-out infinite}` : "") +
     keys.map(({ down }, i) => `.p${i}{animation-delay:${down}ms}`).join("") +
     cycle("d", "transform:none", `transform:translateY(${TRAVEL}px)`) +
     (hasMouse ? cycle("r", "opacity:1", "opacity:.2") : "") +
+    (double ? doublePress(CYCLE) : "") +
     (path?.keyframes ?? "")
   );
 }
@@ -260,7 +285,7 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +
     `.i{fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.l{stroke-width:1.6}` +
-    (moving(drawing.keys)
+    (moving(drawing.keys) || twice(drawing.keys)
       ? `.o{stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}`
       : "") +
     colorRules(theme.colors, roles) +

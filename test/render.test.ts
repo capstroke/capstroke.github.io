@@ -93,7 +93,12 @@ test("shortcuts that are held together can't loop", () => {
 test.each([false, true])(
   "nothing moves when the reader prefers reduced motion (loop: %s)",
   (loop) => {
-    for (const drawing of [cluster("wasd"), chord(["drag"]), chord(["scroll"])]) {
+    for (const drawing of [
+      cluster("wasd"),
+      chord(["drag"]),
+      chord(["scroll"]),
+      chord(["doubleclick"]),
+    ]) {
       const svg = render(drawing, proof, { loop });
       const beforeMotionQuery = svg.slice(
         0,
