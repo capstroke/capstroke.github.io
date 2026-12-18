@@ -45,6 +45,26 @@ const names = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
+  ",": "comma",
+  ".": "period",
+  "/": "slash",
+  ";": "semicolon",
+  "'": "apostrophe",
+  "[": "leftbracket",
+  "]": "rightbracket",
+  "\\": "backslash",
+  "-": "minus",
+  "=": "equals",
+  // By key and never by code: macOS swaps the codes of the keys left of 1 and left of Z on ISO keyboards.
+  "`": "backtick",
+  "+": "plus",
+  "?": "question",
+  "!": "exclamation",
+  ":": "colon",
+  "~": "tilde",
+  "<": "less",
+  ">": "greater",
+  "*": "asterisk",
 };
 const groups = {
   wasd: ["w", "a", "s", "d"],
@@ -67,7 +87,8 @@ const exists = (id) => tiles.some(({ dataset }) => dataset.id === id);
 function find(key, code) {
   let id = names[key] ?? key.toLowerCase();
   // Shift and layouts like French give & é % and so on on the digit row.
-  if (!exists(id) && /^Digit\d$/.test(code)) id = code.slice(-1);
+  // A dead key (AltGr+7 for the backtick on French layouts) waits for the next key and is not a digit.
+  if (!exists(id) && key !== "Dead" && /^Digit\d$/.test(code)) id = code.slice(-1);
   const inGroups = Object.keys(groups).filter((group) => groups[group].includes(id));
   return [id, ...(prints[id] ?? []), sides[code], ...inGroups].filter(exists);
 }
