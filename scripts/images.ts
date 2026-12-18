@@ -73,7 +73,7 @@ export const shortcuts: Topics = {
     "ctrl+alt",
     "alt+shift",
     "opt+cmd",
-  ].flatMap((modifier) => ["up", "down", "left", "right"].map((arrow) => `${modifier}+${arrow}`)),
+  ].flatMap((modifiers) => ["up", "down", "left", "right"].map((arrow) => `${modifiers}+${arrow}`)),
   "Editing keys with modifiers": [
     "ctrl+space",
     "shift+space",
