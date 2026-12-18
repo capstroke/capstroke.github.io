@@ -95,7 +95,7 @@ Apple use in their style guides:
 
 `win` `super` `ctrl` `alt` `opt` `shift` `cmd`
 
-So a shortcut written as Cmd+Shift+Z is called `shift+cmd+z`.
+So a shortcut written as Cmd+Shift+Z is called `shift+cmd+z`. There is no `cmd+shift+z`.
 
 Characters that need Shift on a US keyboard have their own names, for example `question` for `?`. A
 name never has `shift` together with a symbol key.
