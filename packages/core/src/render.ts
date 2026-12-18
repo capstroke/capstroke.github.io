@@ -100,8 +100,8 @@ const MARKS = {
   // Far enough out that the mouse doesn't touch them at the end of its movement.
   left: "M4.5 7.75L1.25 11L4.5 14.25",
   right: "M29.5 7.75L32.75 11L29.5 14.25",
-  // Two ripples beside the left button, for a mouse moved 12px to the right.
-  twice: "M13.56 9.53A7.6 7.6 0 0 1 12.86 2.9M10.29 10.66A11 11 0 0 1 9.43 2.47",
+  // Two ripples beside the left button, for a mouse moved 12px to the right. They keep 1px clear of it.
+  twice: "M12.06 9.53A7.6 7.6 0 0 1 11.36 2.9M8.79 10.66A11 11 0 0 1 7.93 2.47",
 };
 
 /** `timing` is the class that gives the shapes the press and release times of their key. */
@@ -196,7 +196,7 @@ function travel(motion: Motion, share: number): { name: string; keyframes: strin
   return { name, keyframes: `@keyframes ${name}{${rest}{transform:none}${steps}}` };
 }
 
-const twice = (keys: readonly PlacedKey[]) =>
+const doubles = (keys: readonly PlacedKey[]) =>
   keys.some(({ key }) => "mouse" in key.legend && key.legend.mouse.count === 2);
 
 /** How long a double click takes from the first press to the second release (ms). */
@@ -216,7 +216,7 @@ function doublePress(duration: number): string {
 function motion(keys: readonly PlacedKey[], hasMouse: boolean): string {
   const move = moving(keys);
   const path = move && travel(move.motion, 1);
-  const double = twice(keys);
+  const double = doubles(keys);
   return (
     `.p,.q{animation:d 90ms ${PRESS} both,u 150ms ease-out forwards}` +
     (hasMouse ? `.q{animation-name:r,v}` : "") +
@@ -246,7 +246,7 @@ function loopingMotion(keys: readonly PlacedKey[], hasMouse: boolean): string {
     `${percent(hold + 150)},to{${rest}}}`;
   const move = moving(keys);
   const path = move && travel(move.motion, move.hold / CYCLE);
-  const double = twice(keys);
+  const double = doubles(keys);
   return (
     `.p,.q{animation:d ${CYCLE}ms infinite}` +
     (hasMouse ? `.q{animation-name:r}` : "") +
@@ -285,7 +285,7 @@ export function render(drawing: Drawing, theme: Theme, options: RenderOptions = 
   const style =
     `.e{fill:none;stroke-width:${n(EDGE)}}` +
     `.i{fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.l{stroke-width:1.6}` +
-    (moving(drawing.keys) || twice(drawing.keys)
+    (moving(drawing.keys) || doubles(drawing.keys)
       ? `.o{stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}`
       : "") +
     colorRules(theme.colors, roles) +
