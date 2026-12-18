@@ -59,8 +59,11 @@ export const singles: Topics = {
 };
 export const shortcuts: Topics = {
   "Ctrl and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `ctrl+${letter}`),
+  "Ctrl+Shift and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map(
+    (letter) => `ctrl+shift+${letter}`,
+  ),
   "Cmd and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `cmd+${letter}`),
-  Other: ["ctrl+shift+p", "shift+click"],
+  Other: ["shift+click"],
 };
 
 /** All names of a topic list, in order. */
