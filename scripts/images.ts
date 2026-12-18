@@ -12,6 +12,11 @@ export const loadThemes = (): Theme[] =>
 /** Names by topic. A topic is a heading on the overview page and a row in the README. */
 export type Topics = Readonly<Record<string, readonly string[]>>;
 
+const alphabet = [..."abcdefghijklmnopqrstuvwxyz"];
+/** The letters, all by default, after the same modifiers, like ctrl+a to ctrl+z. */
+const withLetters = (modifiers: string, letters = alphabet) =>
+  letters.map((letter) => `${modifiers}+${letter}`);
+
 // New keys go into their topic here and into the same row of the tables in the README.
 export const singles: Topics = {
   Keys: ["space", "enter", "esc", "tab"],
@@ -41,7 +46,7 @@ export const singles: Topics = {
     "capslock",
     "return",
   ],
-  Letters: [..."abcdefghijklmnopqrstuvwxyz"],
+  Letters: alphabet,
   Numbers: [..."1234567890"],
   "Function keys": Array.from({ length: 12 }, (_, i) => `f${i + 1}`),
   Symbols: [
@@ -79,11 +84,13 @@ export const singles: Topics = {
   ],
 };
 export const shortcuts: Topics = {
-  "Ctrl and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `ctrl+${letter}`),
-  "Ctrl+Shift and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map(
-    (letter) => `ctrl+shift+${letter}`,
+  "Ctrl and a letter": withLetters("ctrl"),
+  "Ctrl+Shift and a letter": withLetters("ctrl+shift"),
+  "Alt and a letter": withLetters("alt"),
+  "Cmd and a letter": withLetters("cmd"),
+  "Digits with modifiers": ["ctrl", "cmd", "alt", "shift"].flatMap((modifier) =>
+    [..."1234567890"].map((digit) => `${modifier}+${digit}`),
   ),
-  "Cmd and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `cmd+${letter}`),
   "Arrows with modifiers": [
     "shift",
     "ctrl",
