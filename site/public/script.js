@@ -58,6 +58,13 @@ const names = {
   // By key and never by code: macOS swaps the codes of the keys left of 1 and left of Z on ISO keyboards.
   "`": "backtick",
   "+": "plus",
+  "?": "question",
+  "!": "exclamation",
+  ":": "colon",
+  "~": "tilde",
+  "<": "less",
+  ">": "greater",
+  "*": "asterisk",
 };
 const groups = {
   wasd: ["w", "a", "s", "d"],

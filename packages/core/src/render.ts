@@ -51,8 +51,8 @@ export function labelRoom(key: Key): number {
 const escapeXml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.codePointAt(0)};`);
 
-/** These signs are faint at the scale of a letter. */
-const LARGE_SIGNS = "-=+.,;'`";
+/** These signs are faint or run together at the scale of a letter. */
+const LARGE_SIGNS = "-=+.,;'`:~*";
 
 function legend(key: Key, width: number): string {
   const middle = FACE.top + FACE_HEIGHT / 2;

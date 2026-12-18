@@ -55,6 +55,14 @@ const signs = [
   sign("equals", "=", "Equals"),
   sign("backtick", "`", "Backtick"),
   sign("plus", "+", "Plus"),
+  // Own pictures and not Shift with another key, because they sit on different keys per layout.
+  sign("question", "?", "Question mark"),
+  sign("exclamation", "!", "Exclamation mark"),
+  sign("colon", ":", "Colon"),
+  sign("tilde", "~", "Tilde"),
+  sign("less", "<", "Less than"),
+  sign("greater", ">", "Greater than"),
+  sign("asterisk", "*", "Asterisk"),
 ];
 
 /** A picture with a movement needs room for the marks next to the mouse. */
