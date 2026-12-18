@@ -188,6 +188,18 @@ export const shortcuts: Topics = {
     "super+tab",
     "super+shift+q",
   ],
+  macOS: [
+    "cmd+tab",
+    "cmd+space",
+    "cmd+comma",
+    "cmd+backtick",
+    "ctrl+cmd+f",
+    "ctrl+cmd+q",
+    "opt+cmd+esc",
+    "shift+cmd+3",
+    "shift+cmd+4",
+    "shift+cmd+5",
+  ],
 };
 
 /** All names of a topic list, in order. */
