@@ -51,6 +51,9 @@ export function labelRoom(key: Key): number {
 const escapeXml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.codePointAt(0)};`);
 
+/** These signs are faint at the scale of a letter. */
+const LARGE_SIGNS = "-=+.,;'`";
+
 function legend(key: Key, width: number): string {
   const middle = FACE.top + FACE_HEIGHT / 2;
   if ("icon" in key.legend) {
@@ -58,7 +61,7 @@ function legend(key: Key, width: number): string {
   }
   if ("mouse" in key.legend) throw new Error("A mouse has no legend");
   const single = key.legend.text.length === 1;
-  const scale = single ? 0.78 : WORD_SCALE;
+  const scale = single ? (LARGE_SIGNS.includes(key.legend.text) ? 1 : 0.78) : WORD_SCALE;
   const { path, width: labelWidth } = lettering(key.legend.text);
   const x = single ? (width - labelWidth * scale) / 2 : WORD_START;
   const baseline = middle + (CAP_HEIGHT * scale) / 2;
