@@ -68,7 +68,8 @@ The controls of a small game, first as plain text and then with capstroke:
 |                   | Names                                                                                                                                                                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ctrl and a letter | `ctrl+a` `ctrl+b` `ctrl+c` `ctrl+d` `ctrl+e` `ctrl+f` `ctrl+g` `ctrl+h` `ctrl+i` `ctrl+j` `ctrl+k` `ctrl+l` `ctrl+m` `ctrl+n` `ctrl+o` `ctrl+p` `ctrl+q` `ctrl+r` `ctrl+s` `ctrl+t` `ctrl+u` `ctrl+v` `ctrl+w` `ctrl+x` `ctrl+y` `ctrl+z` |
-| Other             | `ctrl+shift+p` `cmd+k` `shift+click`                                                                                                                                                                                                      |
+| Cmd and a letter  | `cmd+a` `cmd+b` `cmd+c` `cmd+d` `cmd+e` `cmd+f` `cmd+g` `cmd+h` `cmd+i` `cmd+j` `cmd+k` `cmd+l` `cmd+m` `cmd+n` `cmd+o` `cmd+p` `cmd+q` `cmd+r` `cmd+s` `cmd+t` `cmd+u` `cmd+v` `cmd+w` `cmd+x` `cmd+y` `cmd+z`                           |
+| Other             | `ctrl+shift+p` `shift+click`                                                                                                                                                                                                              |
 
 </details>
 
