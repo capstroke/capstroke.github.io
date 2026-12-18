@@ -74,6 +74,7 @@ export const singles: Topics = {
     "click",
     "rightclick",
     "middleclick",
+    "doubleclick",
     "scroll",
     "scrollup",
     "scrolldown",

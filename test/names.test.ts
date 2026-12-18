@@ -9,8 +9,9 @@ import { names, shortcuts, singles } from "../scripts/images.ts";
 const MODIFIERS = ["win", "super", "ctrl", "alt", "opt", "shift", "cmd"];
 const WINDOWS_AND_LINUX = ["win", "super", "alt"];
 const MAC = ["opt", "cmd"];
-/** Mouse pictures that move. Their animation is larger, so they take fewer modifiers. */
-const MOVING_MOUSE = "scroll scrollup scrolldown drag rightdrag middledrag mousemove".split(" ");
+/** Mouse pictures that move or have marks. They are larger, so they take fewer modifiers. */
+const LARGE_MOUSE =
+  "scroll scrollup scrolldown drag rightdrag middledrag mousemove doubleclick".split(" ");
 /** Characters that need Shift on a US keyboard have their own names instead. */
 const SYMBOLS = (
   "comma period slash semicolon apostrophe leftbracket rightbracket backslash minus equals " +
@@ -71,7 +72,7 @@ function problems(name: string): string[] {
   // Every held key counts, Space too, because each one makes the image larger.
   const holding = parts.length - 1;
   if (holding > 3) found.push("holds more than three keys");
-  if (MOVING_MOUSE.includes(last) && holding > 2) {
+  if (LARGE_MOUSE.includes(last) && holding > 2) {
     found.push("holds more than two keys with a moving mouse picture");
   }
   if (parts.includes("shift") && parts.some((part) => SYMBOLS.includes(part))) {
