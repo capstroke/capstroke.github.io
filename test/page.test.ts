@@ -41,8 +41,6 @@ const planned = [
   "Mouse with modifiers",
   "Windows and Linux",
   "macOS",
-  // Shortcuts that wait for their own topic.
-  "Other",
 ];
 
 test("topics come in the planned order and none is empty", () => {
