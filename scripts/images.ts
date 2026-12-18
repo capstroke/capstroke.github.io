@@ -88,6 +88,7 @@ export const shortcuts: Topics = {
   "Ctrl+Shift and a letter": withLetters("ctrl+shift"),
   "Alt and a letter": withLetters("alt"),
   "Cmd and a letter": withLetters("cmd"),
+  "Shift+Cmd and a letter": withLetters("shift+cmd"),
   "Digits with modifiers": ["ctrl", "cmd", "alt", "shift"].flatMap((modifier) =>
     [..."1234567890"].map((digit) => `${modifier}+${digit}`),
   ),
