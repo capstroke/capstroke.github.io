@@ -86,7 +86,7 @@ export const singles: Topics = {
 export const shortcuts: Topics = {
   "Ctrl and a letter": withLetters("ctrl"),
   "Ctrl+Shift and a letter": withLetters("ctrl+shift"),
-  "Alt and a letter": withLetters("alt", [..."abcdefghijklm"]),
+  "Alt and a letter": withLetters("alt"),
   "Cmd and a letter": withLetters("cmd"),
   "Arrows with modifiers": [
     "shift",
