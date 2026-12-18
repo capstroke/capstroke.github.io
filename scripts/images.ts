@@ -121,6 +121,26 @@ export const shortcuts: Topics = {
     "ctrl+shift+pageup",
     "ctrl+shift+pagedown",
   ],
+  "Mouse with modifiers": [
+    "shift+click",
+    "ctrl+click",
+    "cmd+click",
+    "alt+click",
+    "opt+click",
+    "shift+rightclick",
+    "ctrl+rightclick",
+    "ctrl+shift+click",
+    "ctrl+scroll",
+    "cmd+scroll",
+    "shift+scroll",
+    "alt+scroll",
+    "shift+middleclick",
+    "shift+drag",
+    "alt+drag",
+    "ctrl+drag",
+    "opt+drag",
+    "space+drag",
+  ],
   "Windows and Linux": [
     "shift+tab",
     "ctrl+tab",
@@ -146,7 +166,6 @@ export const shortcuts: Topics = {
     "super+tab",
     "super+shift+q",
   ],
-  Other: ["shift+click"],
 };
 
 /** All names of a topic list, in order. */
