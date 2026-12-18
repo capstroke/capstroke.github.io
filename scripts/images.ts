@@ -63,9 +63,17 @@ export const shortcuts: Topics = {
     (letter) => `ctrl+shift+${letter}`,
   ),
   "Cmd and a letter": [..."abcdefghijklmnopqrstuvwxyz"].map((letter) => `cmd+${letter}`),
-  "Arrows with modifiers": ["shift", "ctrl", "alt", "cmd", "opt"].flatMap((modifier) =>
-    ["up", "down", "left", "right"].map((arrow) => `${modifier}+${arrow}`),
-  ),
+  "Arrows with modifiers": [
+    "shift",
+    "ctrl",
+    "alt",
+    "cmd",
+    "opt",
+    "ctrl+shift",
+    "ctrl+alt",
+    "alt+shift",
+    "opt+cmd",
+  ].flatMap((modifiers) => ["up", "down", "left", "right"].map((arrow) => `${modifiers}+${arrow}`)),
   Other: ["shift+click"],
 };
 
