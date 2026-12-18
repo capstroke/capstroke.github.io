@@ -13,7 +13,7 @@ export const loadThemes = (): Theme[] =>
 export type Topics = Readonly<Record<string, readonly string[]>>;
 
 const alphabet = [..."abcdefghijklmnopqrstuvwxyz"];
-/** Every letter after the same modifiers, like ctrl+a to ctrl+z. */
+/** The letters, all by default, after the same modifiers, like ctrl+a to ctrl+z. */
 const withLetters = (modifiers: string, letters = alphabet) =>
   letters.map((letter) => `${modifiers}+${letter}`);
 
@@ -88,6 +88,9 @@ export const shortcuts: Topics = {
   "Ctrl+Shift and a letter": withLetters("ctrl+shift"),
   "Alt and a letter": withLetters("alt", [..."abcdefghijklm"]),
   "Cmd and a letter": withLetters("cmd"),
+  "Digits with modifiers": ["ctrl", "cmd", "alt", "shift"].flatMap((modifier) =>
+    [..."1234567890"].map((digit) => `${modifier}+${digit}`),
+  ),
   "Arrows with modifiers": [
     "shift",
     "ctrl",
@@ -124,6 +127,46 @@ export const shortcuts: Topics = {
     "shift+pagedown",
     "ctrl+shift+pageup",
     "ctrl+shift+pagedown",
+    "ctrl+plus",
+    "ctrl+minus",
+    "ctrl+equals",
+    "cmd+plus",
+    "cmd+minus",
+    "cmd+equals",
+    "ctrl+slash",
+    "cmd+slash",
+    "ctrl+period",
+    "ctrl+backslash",
+    "ctrl+leftbracket",
+    "ctrl+rightbracket",
+    "cmd+leftbracket",
+    "cmd+rightbracket",
+    "ctrl+backtick",
+  ],
+  "Windows and Linux": [
+    "shift+tab",
+    "ctrl+tab",
+    "ctrl+shift+tab",
+    "ctrl+shift+esc",
+    "ctrl+alt+delete",
+    "ctrl+comma",
+    "alt+enter",
+    "alt+f4",
+    "alt+tab",
+    "alt+space",
+    "win+d",
+    "win+l",
+    "win+r",
+    "win+tab",
+    "win+shift+s",
+    "super+enter",
+    "super+d",
+    "super+space",
+    "super+q",
+    "super+f",
+    "super+l",
+    "super+tab",
+    "super+shift+q",
   ],
   Other: ["shift+click"],
 };
