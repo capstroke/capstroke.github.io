@@ -10,12 +10,13 @@ const glyph = (width: number, path: string): Glyph => ({ width, path });
 
 const glyphs: Readonly<Record<string, Glyph>> = {
   " ": glyph(1, ""),
-  "-": glyph(5, "M0-4.6H5"),
+  "-": glyph(5, "M0-5H5"),
   "=": glyph(5.6, "M0-6.4H5.6M0-3H5.6"),
-  "+": glyph(6.4, "M0-4.7H6.4M3.2-7.9V-1.5"),
+  // As large as the minus, and half a unit right of its box like the apostrophe.
+  "+": glyph(5, "M.5-5H5.5M3-7.5V-2.5"),
   ".": glyph(0.9, "M0-.9H.9V0H0Z"),
-  ",": glyph(1.6, "M1.4-1.4L.2 1.5"),
-  ";": glyph(1.6, "M.6-6.4H1.5V-5.5H.6ZM1.4-1.4L.2 1.5"),
+  ",": glyph(1.6, "M1.4-1.4L.4 1"),
+  ";": glyph(1.6, "M.6-6.4H1.5V-5.5H.6ZM1.4-1.4L.4 1"),
   // Half a unit right of its box, so on a 1x screen the line covers one pixel column and not two.
   "'": glyph(0, "M.5-10V-6.8"),
   "`": glyph(2.2, "M0-10L2.2-7.4"),

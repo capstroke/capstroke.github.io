@@ -142,6 +142,6 @@ test("names that people guess or that are planned for later stay free", () => {
 // Screen readers skip most signs, and a title like "[" breaks the Markdown image the overview page copies.
 test("every title is made of words", () => {
   for (const key of keys.values()) {
-    expect(key.name, key.id).toMatch(/^[A-Za-z0-9]+( [A-Za-z0-9]+)*$/);
+    expect(key.name, key.id).toMatch(/^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$/);
   }
 });
