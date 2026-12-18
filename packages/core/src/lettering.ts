@@ -10,6 +10,31 @@ const glyph = (width: number, path: string): Glyph => ({ width, path });
 
 const glyphs: Readonly<Record<string, Glyph>> = {
   " ": glyph(1, ""),
+  "-": glyph(5, "M0-5H5"),
+  "=": glyph(5.6, "M0-6.4H5.6M0-3H5.6"),
+  // As large as the minus, and half a unit right of its box like the apostrophe.
+  "+": glyph(5, "M.5-5H5.5M3-7.5V-2.5"),
+  ".": glyph(0.9, "M0-.9H.9V0H0Z"),
+  ",": glyph(1.6, "M1.4-1.4L.4 1"),
+  ";": glyph(1.6, "M.6-6.4H1.5V-5.5H.6ZM1.4-1.4L.4 1"),
+  // Half a unit right of its box, so on a 1x screen the line covers one pixel column and not two.
+  "'": glyph(0, "M.5-10V-6.8"),
+  "`": glyph(2.2, "M0-10L2.2-7.4"),
+  "/": glyph(4.6, "M0 .6L4.6-10.6"),
+  "\\": glyph(4.6, "M0-10.6L4.6 .6"),
+  "?": glyph(
+    5.4,
+    "M0-7.8C.2-9.2 1.2-10 2.7-10C4.3-10 5.4-9.1 5.4-7.6C5.4-5.4 2.7-5.6 2.7-3.2M2.25-.9H3.15V0H2.25Z",
+  ),
+  // Half a pixel right of its box at the letter scale, for the same reason as the apostrophe.
+  "!": glyph(0.9, "M1.09-10V-3.2M.64-.9H1.54V0H.64Z"),
+  ":": glyph(0.9, "M0-.9H.9V0H0ZM0-6.4H.9V-5.5H0Z"),
+  "~": glyph(7, "M0-3.8C.2-5.3 .9-6.1 2-6.1C3.5-6.1 3.5-3.7 5-3.7C6.1-3.7 6.8-4.5 7-6"),
+  "<": glyph(5, "M5-8.4L0-4.7L5-1"),
+  ">": glyph(5, "M0-8.4L5-4.7L0-1"),
+  "*": glyph(5.2, "M2.6-9.6V-3.6M0-8.1L5.2-5.1M5.2-8.1L0-5.1"),
+  "[": glyph(2.8, "M2.8-11H0V1.2H2.8"),
+  "]": glyph(2.8, "M0-11H2.8V1.2H0"),
   "1": glyph(2.8, "M0-7.8L2.8-10V0"),
   "2": glyph(6, "M.2-7.3C.4-9 1.5-10 3-10C4.7-10 5.8-9 5.8-7.4C5.8-4.8 2-3.2 0 0H6"),
   "3": glyph(
