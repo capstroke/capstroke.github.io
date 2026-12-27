@@ -17,9 +17,9 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
-    "oxlint": "^1.96.0",
-    "prettier": "^3.10.2",
+    "@types/node": "^24.19.5",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
     "saxes": "^6.0.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
